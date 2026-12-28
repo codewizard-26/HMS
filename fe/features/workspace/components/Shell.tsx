@@ -1,7 +1,3 @@
-import { Utensils } from "lucide-react";
-import { ContactRound } from "lucide-react";
-import { CalendarCheck } from "lucide-react";
-import { BedDouble } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
   Building2,
@@ -9,14 +5,26 @@ import {
   Users,
   Wrench,
   ReceiptText,
+  BedDouble,
+  CalendarCheck,
+  ContactRound,
+  Utensils,
+  Settings2,
 } from "lucide-react";
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
   {
-    href: "/mess",
-    title: "Mess",
-    icon: Utensils,
+    href: "/",
+    title: "Overview",
+    roles: ["owner", "warden"],
+    icon: LayoutGrid,
+  },
+  { href: "/portal", title: "My stay", icon: BedDouble, roles: ["resident"] },
+  {
+    href: "/attendance",
+    title: "Attendance",
+    icon: CalendarCheck,
     roles: ["owner", "warden", "resident"],
   },
   {
@@ -26,23 +34,10 @@ const pages = [
     roles: ["owner", "warden", "resident"],
   },
   {
-    href: "/attendance",
-    title: "Attendance",
-    icon: CalendarCheck,
+    href: "/mess",
+    title: "Mess",
+    icon: Utensils,
     roles: ["owner", "warden", "resident"],
-  },
-  { href: "/portal", title: "My stay", icon: BedDouble, roles: ["resident"] },
-  {
-    href: "/",
-    title: "Overview",
-    roles: ["owner", "warden"],
-    icon: LayoutGrid,
-  },
-  {
-    href: "/dues",
-    title: "Dues",
-    roles: ["owner", "accountant"],
-    icon: ReceiptText,
   },
   {
     href: "/tickets",
@@ -50,7 +45,19 @@ const pages = [
     roles: ["owner", "warden"],
     icon: Wrench,
   },
+  {
+    href: "/dues",
+    title: "Dues",
+    roles: ["owner", "accountant"],
+    icon: ReceiptText,
+  },
   { href: "/staff", title: "Staff", roles: ["owner"], icon: Users },
+  {
+    href: "/subscription",
+    title: "Subscription",
+    icon: Settings2,
+    roles: ["owner"],
+  },
 ];
 export function Shell({
   name,

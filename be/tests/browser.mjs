@@ -174,6 +174,17 @@ try {
   await staff.reload();
   await staff.getByRole("heading", { name: "Welcome back" }).waitFor();
   await staff.close();
+
+  await page.getByRole("link", { name: "Subscription" }).click();
+  await page.getByRole("combobox", { name: "Cycle" }).selectOption("Annual");
+  await click("Save preferences");
+  await page.locator("dd").filter({ hasText: "Annual" }).waitFor();
+  await page.locator("dd").filter({ hasText: "Disabled" }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
   await click("Sign out");
   await page.getByRole("heading", { name: "Welcome back" }).waitFor();
   console.log("Owner workflow passed");

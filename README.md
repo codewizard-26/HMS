@@ -20,32 +20,41 @@ Use `npm run check`, `npm test` and `npm run build` before committing. Append ne
 
 This is a development build. Before public rollout add email verification, abuse controls per client behind the proxy, recovery and operational monitoring.
 
-
 ## Structure and checks
 
 In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
 
-Phases 1 through 4 and staff access in Phase 5 are implemented. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
-
+Phases 1 through 5 and the room-count settings for Phase 6 are implemented. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
 
 ## Resident dues
 
 Owners add charges against active stays under **Dues**. Amounts are in INR and stored as integer paise. Receipts record money already collected by cash, UPI or bank transfer. Partial payments and settlement after checkout are supported. Review the method and amount before saving because receipt editing and reversals are unavailable. Open a receipt to print it or save a PDF. Organization subscription billing remains disabled.
 
-
 ## Complaints and maintenance
 
 Use **Tickets** to log a room issue or link a current resident. Urgent issues appear first. Assignment is a person or team label and does not send notifications. Every update records an author, timestamp, status and note. Reopen a resolved item by expanding the resolved list and changing its status to Open. If another update wins, refresh and review history before retrying.
 
-
-## Staff access
+## Staff and resident access
 
 Owners can issue a one-time code under **Staff**. Share it privately with the intended person, who selects **Join with an invite code** and supplies the invited email and a new password. Invitations expire after 24 hours. Issuing another code for the same address in the organization replaces the first. Codes are displayed once. No emails are sent. Each address belongs to one account.
 
-| Role | Organization-wide access |
+| Role | Access |
 | --- | --- |
 | Owner | All features, including property setup, invitations and account suspension |
-| Warden | View inventory, manage stays and tickets |
+| Warden | View inventory, manage stays, tickets, attendance, leave, visitors and meals |
 | Accountant | View current residents and manage dues and receipts, including outstanding balances after checkout |
+| Resident | Own active stay, dues, complaints, attendance, leave, visits and property menu |
 
-Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Roles apply across the organization. Resident access and property-specific permissions are still pending.
+Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Staff roles apply across all properties in their organization.
+
+
+## Daily workflows
+
+- Under **Staff**, choose Resident and select the current stay. Use one email per account. Check the email, room and bed before sharing the code. Checkout ends access. Returning residents currently need a new email for a new stay.
+- **Attendance** uses India time. Staff mark or correct today's roll call and review leave. Residents request up to 90 inclusive days. Approval appears alongside attendance and does not automatically mark absence.
+- In **Visitors**, residents or staff register visits. Staff approve or decline requests and record entry on the visit date. A visitor already inside can still be signed out after the host checks out.
+- In **Mess**, staff publish a menu per property, date and meal. Republishing replaces the menu and retains responses. Residents opt in or skip. Staff mark each serving once on the meal date.
+
+## Subscription preview
+
+Only owners can edit the contact and preferred cycle. Every recorded room counts once, regardless of occupancy or bed count. Leave both optional preview rates blank while pricing is undecided. Each rate is a whole number of paise per room for the complete cycle, configured on the backend. The annual rate is independent of the monthly rate. Settings never initiate a charge or invoice.
