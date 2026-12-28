@@ -1,0 +1,22 @@
+import Fastify from "fastify";
+import rateLimit from "@fastify/rate-limit";
+import { z } from "zod";
+import { authRoutes } from "./routes/auth.js";
+export function buildApi() {
+  const api = Fastify({ bodyLimit: 16384 });
+  api.register(rateLimit, { global: false });
+  api.setErrorHandler(
+    (err: Error & { code?: string; statusCode?: number }, req, res) => {
+      if (err instanceof z.ZodError)
+        return res.code(400).send({ error: "invalid" });
+      if (err.code === "23505")
+        return res.code(409).send({ error: "duplicate" });
+      if (err.statusCode && err.statusCode < 500)
+        return res.code(err.statusCode).send({ error: "request" });
+      console.error(req.id, err.code ?? err.name);
+      return res.code(500).send({ error: "server" });
+    },
+  );
+  api.register(authRoutes, { prefix: "/api" });
+  return api;
+}

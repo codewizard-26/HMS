@@ -1,0 +1,23 @@
+{
+  "name": "hmss",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w be\" \"npm run dev -w fe\"",
+    "build": "npm run build -w be && npm run build -w fe",
+    "check": "npm run check --workspaces",
+    "test": "npm test -w be",
+    "migrate": "npm run migrate -w be",
+    "format": "prettier --write fe/app fe/features fe/lib be/routes be/middleware be/schemas be/services be/controllers be/lib be/*.ts be/tests be/scripts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "concurrently": "^9.0.0"
+  },
+  "workspaces": [
+    "fe",
+    "be"
+  ]
+}
