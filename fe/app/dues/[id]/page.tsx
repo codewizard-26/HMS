@@ -8,8 +8,8 @@ export default async function Receipt({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const owner = await currentUser();
-  if (!owner) redirect("/");
+  const user = await currentUser();
+  if (!user || user.role === "warden") redirect("/");
   const { id } = await params;
   const due = (await listDues()).find((d) =>
     d.receipts.some((r) => r.id === id),
@@ -23,7 +23,7 @@ export default async function Receipt({
         <PrintButton />
       </header>
       <section>
-        <p>{owner.name}</p>
+        <p>{user.name}</p>
         <h1>Payment receipt</h1>
         <p>Receipt ID {id}</p>
         <p>{indiaDate(receipt.recordedAt)}</p>

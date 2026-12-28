@@ -190,3 +190,18 @@
     padding: 16px;
   }
 }
+
+.workspace code {
+  display: block;
+  padding: 12px;
+  background: #eff6ed;
+  margin-top: 10px;
+  word-break: break-all;
+  user-select: all;
+}
+.workspace form {
+  min-width: 0;
+}
+.workspace button:disabled {
+  opacity: 0.65;
+}

@@ -1,15 +1,23 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { currentUser } from "../services/auth.js";
+type User = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
 declare module "fastify" {
   interface FastifyRequest {
-    owner: NonNullable<Awaited<ReturnType<typeof currentUser>>>;
+    user: User;
   }
 }
 export function token(req: FastifyRequest) {
   return req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] ?? "";
 }
-export async function requireOwner(req: FastifyRequest, res: FastifyReply) {
-  const owner = await currentUser(token(req));
-  if (!owner) return res.code(401).send({ error: "session" });
-  req.owner = owner;
+export function allow(...roles: User["role"][]) {
+  return async (req: FastifyRequest, res: FastifyReply) => {
+    const user = await currentUser(token(req));
+    if (!user) return res.code(401).send({ error: "session" });
+    if (!roles.includes(user.role))
+      return res.code(403).send({ error: "forbidden" });
+    req.user = user;
+  };
 }
+export const requireOwner = allow("owner");
+export const operations = allow("owner", "warden");
+export const signedIn = allow("owner", "warden", "accountant");

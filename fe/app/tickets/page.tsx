@@ -7,10 +7,10 @@ export default async function Tickets({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const owner = await currentUser();
-  if (!owner) redirect("/");
+  const user = await currentUser();
+  if (!user || user.role === "accountant") redirect("/");
   return (
-    <Shell path="/tickets" name={owner.name}>
+    <Shell role={user.role} path="/tickets" name={user.name}>
       <Queue error={(await searchParams).error} />
     </Shell>
   );

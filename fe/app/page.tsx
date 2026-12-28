@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Access } from "../features/auth/components/Access";
 import { Workspace } from "../features/workspace/components/Workspace";
 import { currentUser } from "../features/auth/session";
@@ -10,9 +11,14 @@ export default async function Home({
   const params = await searchParams;
   const signup = params.signup === "1";
   const user = await currentUser();
+  if (user?.role === "accountant") redirect("/dues");
   return user ? (
-    <Workspace error={params.error} name={user.name} />
+    <Workspace role={user.role} error={params.error} name={user.name} />
   ) : (
-    <Access signup={signup} error={params.error} />
+    <Access
+      join={params.join === "1" && !signup}
+      signup={signup}
+      error={params.error}
+    />
   );
 }

@@ -89,6 +89,27 @@ try {
   await page.locator("summary").first().click();
   await click("Confirm checkout");
   await page.getByText("Past stays (1)").waitFor();
+
+  await page.getByRole("link", { name: "Staff" }).click();
+  await fill("email", "staff@example.org");
+  await click("Create invite");
+  const code = await page.locator("code").innerText();
+  const staff = await browser.newPage();
+  staff.setDefaultTimeout(7000);
+  await staff.goto(new URL("/", page.url()).href);
+  await staff.getByText("Join with an invite code").click();
+  await staff.getByLabel("Invite code").fill(code);
+  await staff.getByLabel("Email address").fill("staff@example.org");
+  await staff.locator("input[name=password]").fill("new-staff-password");
+  await staff.getByRole("button", { name: "Join workspace" }).click();
+  await staff.getByRole("link", { name: "Tickets" }).waitFor();
+  assert.equal(await staff.getByRole("link", { name: "Dues" }).count(), 0);
+  await page.reload();
+  await click("Disable access");
+  await page.getByText("warden · Disabled").waitFor();
+  await staff.reload();
+  await staff.getByRole("heading", { name: "Welcome back" }).waitFor();
+  await staff.close();
   await click("Sign out");
   await page.getByRole("heading", { name: "Welcome back" }).waitFor();
   console.log("Owner workflow passed");

@@ -1,9 +1,8 @@
 import type { FastifyInstance } from "fastify";
-import { requireOwner } from "../middleware/auth.js";
+import { signedIn, operations } from "../middleware/auth.js";
 import { list, arrive, depart } from "../controllers/stays.js";
 export async function stayRoutes(router: FastifyInstance) {
-  router.addHook("preHandler", requireOwner);
-  router.get("/stays", list);
-  router.post("/check-in", arrive);
-  router.post("/check-out", depart);
+  router.get("/stays", { preHandler: signedIn }, list);
+  router.post("/check-in", { preHandler: operations }, arrive);
+  router.post("/check-out", { preHandler: operations }, depart);
 }

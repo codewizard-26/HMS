@@ -1,13 +1,12 @@
 import type { FastifyInstance } from "fastify";
-import { requireOwner } from "../middleware/auth.js";
+import { requireOwner, operations } from "../middleware/auth.js";
 import {
   listInventory,
   createProperty,
   createRoom,
 } from "../controllers/inventory.js";
 export async function inventoryRoutes(router: FastifyInstance) {
-  router.addHook("preHandler", requireOwner);
-  router.get("/inventory", listInventory);
-  router.post("/properties", createProperty);
-  router.post("/rooms", createRoom);
+  router.get("/inventory", { preHandler: operations }, listInventory);
+  router.post("/properties", { preHandler: requireOwner }, createProperty);
+  router.post("/rooms", { preHandler: requireOwner }, createRoom);
 }

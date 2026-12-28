@@ -1,3 +1,4 @@
+export type Role = "owner" | "warden" | "accountant";
 import { cookies } from "next/headers";
 import { request, session } from "../../lib/api";
 export async function currentUser() {
@@ -8,6 +9,7 @@ export async function currentUser() {
   return response.json() as Promise<{
     name: string;
     org: string;
+    role: Role;
     email: string;
   }>;
 }

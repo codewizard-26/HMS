@@ -18,14 +18,14 @@ Use `npm run check`, `npm test` and `npm run build` before committing. Append ne
 6. Organization subscriptions based on room count. Pricing undecided and collection disabled. No Razorpay.
 7. Reporting, audit history, account recovery, tenant isolation review, backups and deployment.
 
-This is an owner-only development build. Before public rollout add email verification, abuse controls per client behind the proxy, recovery and operational monitoring.
+This is a development build. Before public rollout add email verification, abuse controls per client behind the proxy, recovery and operational monitoring.
 
 
 ## Structure and checks
 
 In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
 
-Phases 1 through 3 cover owner accounts, inventory and stays. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
+Phases 1 through 4 and staff access in Phase 5 are implemented. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
 
 
 ## Resident dues
@@ -36,3 +36,16 @@ Owners add charges against active stays under **Dues**. Amounts are in INR and s
 ## Complaints and maintenance
 
 Use **Tickets** to log a room issue or link a current resident. Urgent issues appear first. Assignment is a person or team label and does not send notifications. Every update records an author, timestamp, status and note. Reopen a resolved item by expanding the resolved list and changing its status to Open. If another update wins, refresh and review history before retrying.
+
+
+## Staff access
+
+Owners can issue a one-time code under **Staff**. Share it privately with the intended person, who selects **Join with an invite code** and supplies the invited email and a new password. Invitations expire after 24 hours. Issuing another code for the same address in the organization replaces the first. Codes are displayed once. No emails are sent. Each address belongs to one account.
+
+| Role | Organization-wide access |
+| --- | --- |
+| Owner | All features, including property setup, invitations and account suspension |
+| Warden | View inventory, manage stays and tickets |
+| Accountant | View current residents and manage dues and receipts, including outstanding balances after checkout |
+
+Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Roles apply across the organization. Resident access and property-specific permissions are still pending.

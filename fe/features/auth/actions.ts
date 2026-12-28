@@ -3,9 +3,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { request, session } from "../../lib/api";
 export async function access(data: FormData) {
+  const join = data.get("mode") === "join";
   const signup = data.get("mode") === "signup";
   const response = await request(
-    signup ? "signup" : "login",
+    join ? "join" : signup ? "signup" : "login",
     Object.fromEntries(data),
   );
   if (!response.ok) {
@@ -17,7 +18,9 @@ export async function access(data: FormData) {
           : response.status === 429
             ? "limit"
             : "invalid";
-    redirect((signup ? "/?signup=1&" : "/?") + "error=" + error);
+    redirect(
+      (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") + "error=" + error,
+    );
   }
   const { token } = await response.json();
   (await cookies()).set(session, token, {
