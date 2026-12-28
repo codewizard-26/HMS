@@ -4,8 +4,8 @@
   padding: 24px;
 }
 .workspace header,
-article,
-dl {
+.workspace article,
+.workspace dl {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -81,4 +81,112 @@ dl {
 }
 .workspace section form {
   margin-bottom: 20px;
+}
+
+.workspace nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.workspace nav {
+  margin-top: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dce5df;
+}
+.workspace nav a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.workspace nav a:hover,
+.workspace nav [aria-current] {
+  background: #dcecdf;
+}
+.workspace h1 {
+  margin-top: 28px;
+}
+.workspace .org {
+  margin: -12px 0 24px;
+  overflow-wrap: anywhere;
+}
+.workspace [role="alert"] {
+  margin-bottom: 20px;
+}
+.workspace dl,
+.workspace article {
+  flex-wrap: wrap;
+}
+.workspace dl div,
+.workspace article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace .row {
+  justify-content: space-between;
+}
+.workspace .row h3 {
+  margin: 0;
+}
+.tag {
+  border-radius: 24px;
+  background: #f0f2f1;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.tag.Paid {
+  background: #def4dc;
+}
+.tag.Overdue {
+  color: #902c20;
+  background: #ffebe4;
+}
+.tag.Partial {
+  background: #fff0c7;
+}
+.amount {
+  text-align: right;
+}
+.charge article {
+  margin-top: 12px;
+  padding-bottom: 0;
+}
+.receipt {
+  max-width: 700px;
+}
+.receipt section,
+.receipt article {
+  margin-top: 32px;
+}
+.receipt b {
+  display: block;
+  font-size: 20px;
+}
+@media print {
+  .receipt header {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .workspace dd {
+    font-size: 22px;
+  }
+  .workspace nav {
+    gap: 4px;
+  }
+  .workspace nav a {
+    padding: 8px;
+  }
+  .amount {
+    text-align: left;
+  }
+  .workspace section {
+    padding: 16px;
+  }
 }

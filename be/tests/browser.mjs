@@ -54,6 +54,20 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+
+  await page.getByRole("link", { name: "Dues" }).click();
+  await page.locator("select[name=stayId]").selectOption({ index: 1 });
+  await fill("description", "January rent");
+  await fill("amount", "3500.50");
+  await click("Add charge");
+  await page.getByText("Record payment").click();
+  await page.getByLabel("Amount received", { exact: false }).fill("2500");
+  await click("Save receipt");
+  await page.getByText("₹1,000.50 left").waitFor();
+  await page.getByRole("link", { name: "View receipt" }).click();
+  await page.getByText("₹2,500.00").waitFor();
+  await page.getByRole("link", { name: "Back to dues" }).click();
+  await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();
   await click("Confirm checkout");
   await page.getByText("Past stays (1)").waitFor();

@@ -26,3 +26,8 @@ This is an owner-only development build. Before public rollout add email verific
 In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
 
 Phases 1 through 3 cover owner accounts, inventory and stays. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
+
+
+## Resident dues
+
+Owners add charges against active stays under **Dues**. Amounts are in INR and stored as integer paise. Receipts record money already collected by cash, UPI or bank transfer. Partial payments and settlement after checkout are supported. Review the method and amount before saving because receipt editing and reversals are unavailable. Open a receipt to print it or save a PDF. Organization subscription billing remains disabled.

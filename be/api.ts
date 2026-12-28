@@ -1,3 +1,4 @@
+import { duesRoutes } from "./routes/dues.js";
 import { stayRoutes } from "./routes/stays.js";
 import { inventoryRoutes } from "./routes/inventory.js";
 import Fastify from "fastify";
@@ -22,5 +23,6 @@ export function buildApi() {
   api.register(authRoutes, { prefix: "/api" });
   api.register(inventoryRoutes, { prefix: "/api" });
   api.register(stayRoutes, { prefix: "/api" });
+  api.register(duesRoutes, { prefix: "/api" });
   return api;
 }

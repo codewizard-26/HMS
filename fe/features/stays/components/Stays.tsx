@@ -1,24 +1,13 @@
-import { request } from "../../../lib/api";
+import { listStays } from "../data";
 import { checkIn, checkOut } from "../actions";
 import type { Room } from "../../inventory/data";
-type Stay = {
-  id: string;
-  resident: string;
-  bed: number;
-  property: string;
-  number: string;
-  arrived: string;
-  departed: string | null;
-};
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
     dateStyle: "medium",
     timeZone: "Asia/Kolkata",
   });
 export async function Stays({ rooms }: { rooms: Room[] }) {
-  const response = await request("stays");
-  if (!response.ok) throw Error("Could not load stays");
-  const stays: Stay[] = await response.json();
+  const stays = await listStays();
   const available = rooms.filter((r) => r.occupied < r.capacity);
   const active = stays.filter((s) => !s.departed);
   const history = stays.filter((s) => s.departed);
