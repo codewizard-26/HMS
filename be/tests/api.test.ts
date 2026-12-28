@@ -50,6 +50,20 @@ test("owner workspace", async (t) => {
     401,
   );
   assert.equal((await post("login", owner)).statusCode, 200);
+
+  await t.test("inventory is organization scoped", async () => {
+    const second = (
+      await post("signup", { ...owner, email: "other@example.org" })
+    ).json().token;
+    const propertyId = (await post("properties", { name: "Oak" }, token)).json()
+      .id;
+    const room = { propertyId, number: "101", capacity: "2" };
+    assert.equal((await post("rooms", room, second)).statusCode, 404);
+    assert.equal((await post("rooms", room, token)).statusCode, 200);
+    assert.equal((await post("rooms", room, token)).statusCode, 409);
+    assert.equal((await get("inventory", second)).json().rooms.length, 0);
+    assert.equal((await get("inventory", token)).json().rooms[0].capacity, 2);
+  });
   await post("logout", {}, token);
   assert.equal((await get("me", token)).statusCode, 401);
 });

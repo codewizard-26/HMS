@@ -11,7 +11,7 @@ export default async function Home({
   const signup = params.signup === "1";
   const user = await currentUser();
   return user ? (
-    <Workspace name={user.name} />
+    <Workspace error={params.error} name={user.name} />
   ) : (
     <Access signup={signup} error={params.error} />
   );

@@ -1,0 +1,72 @@
+.workspace {
+  max-width: 1150px;
+  margin: auto;
+  padding: 24px;
+}
+.workspace header,
+article,
+dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.workspace h1 {
+  font-size: 36px;
+  margin: 48px 0 24px;
+  overflow-wrap: anywhere;
+}
+.workspace dl {
+  padding: 28px 5%;
+  background: #113f36;
+  color: white;
+  border-radius: 16px;
+  margin-bottom: 28px;
+}
+.workspace dd {
+  margin: 0;
+  color: #cdf29c;
+  font-size: 32px;
+}
+.workspace .columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.workspace section,
+.workspace aside form {
+  background: white;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.workspace article {
+  padding: 16px 0;
+  border-top: 1px solid #e6ebe7;
+}
+.workspace span {
+  white-space: nowrap;
+}
+.workspace aside,
+.workspace label {
+  min-width: 0;
+}
+@media (max-width: 740px) {
+  .workspace {
+    padding: 16px;
+  }
+  .workspace .columns {
+    display: block;
+  }
+  .workspace dl {
+    gap: 8px;
+  }
+}
