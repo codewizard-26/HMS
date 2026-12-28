@@ -121,7 +121,18 @@ try {
   await click("Absent");
   await page.getByRole("button", { name: "Absent", disabled: true }).waitFor();
   await resident.reload();
+
   await resident.getByText("Approved leave").waitFor();
+  await resident.getByRole("link", { name: "Visitors" }).click();
+  await resident.getByLabel("Visitor name").fill("Alex");
+  await resident.getByLabel("Purpose").fill("Family visit");
+  await resident.getByRole("button", { name: "Request visit" }).click();
+  await resident.getByText("Alex · Pending").waitFor();
+  await page.getByRole("link", { name: "Visitors" }).click();
+  await click("Approve visit");
+  await click("Record arrival");
+  await click("Record exit");
+  await page.getByText("Alex · Left").waitFor();
 
   await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();
