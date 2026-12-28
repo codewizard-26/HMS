@@ -9,7 +9,10 @@
     "build": "tsc",
     "check": "tsc --noEmit",
     "migrate": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/migrate.mjs",
-    "test": "tsc && node --test dist/tests/*.test.js"
+    "test": "tsc && node --test dist/tests/*.test.js",
+    "backup": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/archive.mjs backup",
+    "restore": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/archive.mjs restore",
+    "test:restore": "node scripts/drill.mjs"
   },
   "dependencies": {
     "@fastify/rate-limit": "^10.0.0",

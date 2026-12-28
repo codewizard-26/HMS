@@ -8,3 +8,7 @@ output/
 next-env.d.ts
 
 be/dist/
+
+backups/
+*.dump
+*.dump.partial
