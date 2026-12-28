@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
   Building2,
@@ -14,6 +15,7 @@ import {
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
+  { href: "/reports", title: "Reports", icon: ChartColumn, roles: ["owner"] },
   {
     href: "/",
     title: "Overview",

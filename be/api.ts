@@ -1,3 +1,5 @@
+import { trackActivity } from "./middleware/activity.js";
+import { reportsRoutes } from "./routes/reports.js";
 import { subscriptionRoutes } from "./routes/subscription.js";
 import { messRoutes } from "./routes/mess.js";
 import { visitorsRoutes } from "./routes/visitors.js";
@@ -14,6 +16,7 @@ import { z } from "zod";
 import { authRoutes } from "./routes/auth.js";
 export function buildApi() {
   const api = Fastify({ bodyLimit: 16384 });
+  trackActivity(api);
   api.register(rateLimit, { global: false });
   api.setErrorHandler(
     (err: Error & { code?: string; statusCode?: number }, req, res) => {
@@ -38,5 +41,6 @@ export function buildApi() {
   api.register(visitorsRoutes, { prefix: "/api" });
   api.register(messRoutes, { prefix: "/api" });
   api.register(subscriptionRoutes, { prefix: "/api" });
+  api.register(reportsRoutes, { prefix: "/api" });
   return api;
 }

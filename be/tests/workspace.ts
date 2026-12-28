@@ -2,16 +2,20 @@ import type { TestContext } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
 import { buildApi } from "../api.js";
-import { db } from "../lib/db.js";
+import { pool } from "../lib/db.js";
 
 export async function workspace(t: TestContext) {
   const pg = await PGlite.create();
   process.env.DATABASE_URL = "postgres://localhost/unused";
-  t.mock.method(db(), "query", pg.query.bind(pg));
+  t.mock.method(pool(), "query", pg.query.bind(pg));
+  t.mock.method(pool(), "connect", async () => ({
+    query: pg.query.bind(pg),
+    release() {},
+  }));
   const api = buildApi();
   t.after(async () => {
     await api.close();
-    await db().end();
+    await pool().end();
     await pg.close();
   });
   for (const file of (await readdir("migrations")).sort())
@@ -32,7 +36,7 @@ export async function workspace(t: TestContext) {
 }
 
 export async function occupiedRoom(t: TestContext) {
-  const { post, get } = await workspace(t);
+  const { post, get, postgres } = await workspace(t);
   const account = async (name: string) =>
     (
       await post("signup", {
@@ -51,7 +55,7 @@ export async function occupiedRoom(t: TestContext) {
   const stayId = (
     await post("check-in", { roomId, resident: "Test Resident" }, owner)
   ).json().id;
-  return { owner, other, roomId, stayId, get, post };
+  return { postgres, owner, other, roomId, stayId, get, post };
 }
 
 export async function residentRoom(t: TestContext) {

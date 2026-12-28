@@ -1,0 +1,20 @@
+.reports progress {
+  accent-color: #14624f;
+  max-width: 100%;
+}
+.reports a {
+  display: inline-block;
+  padding: 8px;
+}
+.reports [aria-current] {
+  border-radius: 8px;
+  background: #dcecdf;
+  font-weight: bold;
+}
+.reports section > p {
+  margin-bottom: 16px;
+}
+.reports time {
+  color: #526863;
+  font-size: 14px;
+}
