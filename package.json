@@ -2,6 +2,7 @@
   "name": "hmss",
   "private": true,
   "scripts": {
+    "test:browser": "npm run test:browser -w be",
     "dev": "concurrently -k \"npm run dev -w be\" \"npm run dev -w fe\"",
     "build": "npm run build -w be && npm run build -w fe",
     "check": "npm run check --workspaces",

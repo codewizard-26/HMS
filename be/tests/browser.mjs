@@ -1,0 +1,72 @@
+import { chromium } from "playwright";
+import { PGlite } from "@electric-sql/pglite";
+import { readdir, readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { buildApi } from "../dist/api.js";
+import { db } from "../dist/lib/db.js";
+import next from "next";
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+
+process.env.DATABASE_URL = "postgres://localhost/unused";
+process.env.NODE_ENV = "production";
+const pg = await PGlite.create();
+db().query = pg.query.bind(pg);
+for (const file of (await readdir("migrations")).sort())
+  await pg.exec(await readFile("migrations/" + file, "utf8"));
+const api = buildApi();
+process.env.API_URL = await api.listen({ host: "127.0.0.1", port: 0 });
+const server = createServer();
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const app = next({
+  dev: false,
+  dir: resolve("../fe"),
+  hostname: "127.0.0.1",
+  port: server.address().port,
+});
+await app.prepare();
+server.on("request", app.getRequestHandler());
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7000);
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const fill = (name, value) =>
+    page.locator('input[name="' + name + '"]').fill(value);
+  await page.goto("http://127.0.0.1:" + server.address().port + "/?signup=1");
+  await fill("name", "Maple Group");
+  await fill("email", "test@example.org");
+  await fill("password", "example-password");
+  await click("Create workspace");
+  await page.getByRole("heading", { name: "Maple Group" }).waitFor();
+  await fill("name", "Oak");
+  await click("Add property");
+  await fill("number", "101");
+  await fill("capacity", "2");
+  await click("Add room");
+  await fill("resident", "Sample Resident");
+  await click("Check in");
+  await page.getByText("Sample Resident").waitFor();
+  await page.setViewportSize({ width: 375, height: 800 });
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.locator("summary").first().click();
+  await click("Confirm checkout");
+  await page.getByText("Past stays (1)").waitFor();
+  await click("Sign out");
+  await page.getByRole("heading", { name: "Welcome back" }).waitFor();
+  console.log("Owner workflow passed");
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  server.close();
+  await app.close();
+  await api.close();
+  await pg.close();
+}

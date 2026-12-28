@@ -1,3 +1,4 @@
+import { stayRoutes } from "./routes/stays.js";
 import { inventoryRoutes } from "./routes/inventory.js";
 import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
@@ -20,5 +21,6 @@ export function buildApi() {
   );
   api.register(authRoutes, { prefix: "/api" });
   api.register(inventoryRoutes, { prefix: "/api" });
+  api.register(stayRoutes, { prefix: "/api" });
   return api;
 }

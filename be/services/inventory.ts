@@ -7,7 +7,8 @@ export async function inventory(org: string) {
   );
   const rooms = await db().query(
     `
- SELECT r.id,r.number,r.capacity,p.name AS property FROM rooms r
+ SELECT r.id,r.number,r.capacity,p.name AS property,
+ (SELECT count(*)::int FROM stays WHERE room_id=r.id AND departed IS NULL) AS occupied FROM rooms r
  JOIN properties p ON r.property_id=p.id
  WHERE p.organization_id=$1 ORDER BY p.name,r.number`,
     [org],

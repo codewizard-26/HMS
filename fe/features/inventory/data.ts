@@ -4,6 +4,7 @@ export type Room = {
   id: string;
   number: string;
   capacity: number;
+  occupied: number;
   property: string;
 };
 export async function inventory() {

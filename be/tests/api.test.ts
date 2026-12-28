@@ -64,6 +64,34 @@ test("owner workspace", async (t) => {
     assert.equal((await get("inventory", second)).json().rooms.length, 0);
     assert.equal((await get("inventory", token)).json().rooms[0].capacity, 2);
   });
+
+  await t.test("capacity, checkout and tenant boundaries", async () => {
+    const other = (
+      await post("login", { ...owner, email: "other@example.org" })
+    ).json().token;
+    const roomId = (await get("inventory", token)).json().rooms[0].id;
+    const input = { roomId, resident: "Test Resident" };
+    assert.equal((await post("check-in", input, other)).statusCode, 409);
+    const first = (await post("check-in", input, token)).json();
+    assert.equal(first.bed, 1);
+    assert.equal((await post("check-in", input, token)).json().bed, 2);
+    assert.equal((await post("check-in", input, token)).statusCode, 409);
+    assert.deepEqual((await get("stays", other)).json(), []);
+    assert.equal(
+      (await post("check-out", { id: first.id }, other)).statusCode,
+      404,
+    );
+    assert.equal(
+      (await post("check-out", { id: first.id }, token)).statusCode,
+      200,
+    );
+    assert.equal(
+      (await post("check-out", { id: first.id }, token)).statusCode,
+      404,
+    );
+    assert.equal((await post("check-in", input, token)).json().bed, 1);
+    assert.equal((await get("stays", token)).json().length, 3);
+  });
   await post("logout", {}, token);
   assert.equal((await get("me", token)).statusCode, 401);
 });

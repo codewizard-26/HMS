@@ -12,7 +12,9 @@ export function RoomList({ rooms }: { rooms: Room[] }) {
               <b>Room {room.number}</b>
               <p>{room.property}</p>
             </div>
-            <span>{room.capacity} beds</span>
+            <span>
+              {room.occupied} / {room.capacity} occupied
+            </span>
           </article>
         ))
       )}

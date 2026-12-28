@@ -70,3 +70,15 @@ dl {
     gap: 8px;
   }
 }
+
+.workspace summary {
+  cursor: pointer;
+  color: #14624f;
+  margin: 12px 0;
+}
+.workspace .columns > div {
+  min-width: 0;
+}
+.workspace section form {
+  margin-bottom: 20px;
+}

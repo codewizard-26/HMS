@@ -19,3 +19,10 @@ Use `npm run check`, `npm test` and `npm run build` before committing. Append ne
 7. Reporting, audit history, account recovery, tenant isolation review, backups and deployment.
 
 This is an owner-only development build. Before public rollout add email verification, abuse controls per client behind the proxy, recovery and operational monitoring.
+
+
+## Structure and checks
+
+In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
+
+Phases 1 through 3 cover owner accounts, inventory and stays. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
