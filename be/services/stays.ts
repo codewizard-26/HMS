@@ -2,7 +2,7 @@ import { db } from "../lib/db.js";
 export async function listStays(org: string) {
   const result = await db().query(
     `
- SELECT s.id,s.bed,s.resident,s.arrived,s.departed,r.number,p.name AS property
+ SELECT s.id,s.room_id AS "roomId",s.bed,s.resident,s.arrived,s.departed,r.number,p.name AS property
  FROM stays s JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id
  WHERE p.organization_id=$1 ORDER BY s.arrived DESC`,
     [org],

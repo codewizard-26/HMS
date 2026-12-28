@@ -1,0 +1,39 @@
+.workspace textarea {
+  font: inherit;
+  resize: vertical;
+  min-width: 0;
+  border: 1px solid #cdd7d4;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.ticket .tag.Urgent {
+  background: #ffebe4;
+  color: #902c20;
+}
+.ticket .tag.High {
+  background: #fff0c7;
+  color: #85540d;
+}
+.workspace .ticket h3 {
+  margin: 12px 0 4px;
+}
+.ticket .note {
+  white-space: pre-wrap;
+  color: #18342f;
+  margin: 12px 0;
+}
+.ticket .change,
+.ticket article {
+  border-top: 1px solid #dce5df;
+  padding: 12px 0;
+  margin-top: 12px;
+}
+@media (max-width: 740px) {
+  .workspace nav a {
+    font-size: 14px;
+    padding: 6px;
+  }
+  .workspace nav {
+    gap: 2px;
+  }
+}

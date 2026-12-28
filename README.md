@@ -31,3 +31,8 @@ Phases 1 through 3 cover owner accounts, inventory and stays. Run `npm run test:
 ## Resident dues
 
 Owners add charges against active stays under **Dues**. Amounts are in INR and stored as integer paise. Receipts record money already collected by cash, UPI or bank transfer. Partial payments and settlement after checkout are supported. Review the method and amount before saving because receipt editing and reversals are unavailable. Open a receipt to print it or save a PDF. Organization subscription billing remains disabled.
+
+
+## Complaints and maintenance
+
+Use **Tickets** to log a room issue or link a current resident. Urgent issues appear first. Assignment is a person or team label and does not send notifications. Every update records an author, timestamp, status and note. Reopen a resolved item by expanding the resolved list and changing its status to Open. If another update wins, refresh and review history before retrying.

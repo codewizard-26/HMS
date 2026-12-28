@@ -1,3 +1,4 @@
+import { ticketRoutes } from "./routes/tickets.js";
 import { duesRoutes } from "./routes/dues.js";
 import { stayRoutes } from "./routes/stays.js";
 import { inventoryRoutes } from "./routes/inventory.js";
@@ -24,5 +25,6 @@ export function buildApi() {
   api.register(inventoryRoutes, { prefix: "/api" });
   api.register(stayRoutes, { prefix: "/api" });
   api.register(duesRoutes, { prefix: "/api" });
+  api.register(ticketRoutes, { prefix: "/api" });
   return api;
 }

@@ -67,6 +67,24 @@ try {
   await page.getByRole("link", { name: "View receipt" }).click();
   await page.getByText("₹2,500.00").waitFor();
   await page.getByRole("link", { name: "Back to dues" }).click();
+
+  await page.getByRole("link", { name: "Tickets" }).click();
+  await page.locator("select[name=stayId]").selectOption({ index: 1 });
+  await fill("title", "Fan needs repair");
+  await click("Create ticket");
+  await page.getByText("Update ticket").click();
+  await page.locator("select[name=status]").selectOption("Resolved");
+  await fill("assignee", "Electrician");
+  await page.getByLabel("Update note").fill("Repaired fan");
+  await click("Save update");
+  await page.getByText("Resolved tickets (1)").click();
+  await page.getByText("History (1)").click();
+  await page.getByText("Repaired fan").waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
   await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();
   await click("Confirm checkout");

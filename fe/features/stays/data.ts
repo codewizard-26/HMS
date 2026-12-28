@@ -1,6 +1,7 @@
 import { request } from "../../lib/api";
 export type Stay = {
   id: string;
+  roomId: string;
   resident: string;
   bed: number;
   property: string;

@@ -1,9 +1,10 @@
-import { Building2, LayoutGrid, ReceiptText } from "lucide-react";
+import { Building2, LayoutGrid, Wrench, ReceiptText } from "lucide-react";
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
   { href: "/", title: "Overview", icon: LayoutGrid },
   { href: "/dues", title: "Dues", icon: ReceiptText },
+  { href: "/tickets", title: "Tickets", icon: Wrench },
 ];
 export function Shell({
   name,
