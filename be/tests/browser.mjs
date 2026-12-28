@@ -132,7 +132,19 @@ try {
   await click("Approve visit");
   await click("Record arrival");
   await click("Record exit");
+
   await page.getByText("Alex · Left").waitFor();
+  await page.getByRole("link", { name: "Mess", exact: true }).click();
+  await page.getByLabel("Menu", { exact: true }).fill("Idli and sambar");
+  await click("Publish menu");
+  await page.getByText("Idli and sambar").waitFor();
+  await resident.getByRole("link", { name: "Mess", exact: true }).click();
+  await resident.getByRole("button", { name: "Count me in" }).click();
+  await resident.getByText("Eating", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Serving register").click();
+  await click("Mark served");
+  await page.getByText(/1 served/).waitFor();
 
   await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();

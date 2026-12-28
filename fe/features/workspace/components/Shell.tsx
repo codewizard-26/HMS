@@ -1,3 +1,4 @@
+import { Utensils } from "lucide-react";
 import { ContactRound } from "lucide-react";
 import { CalendarCheck } from "lucide-react";
 import { BedDouble } from "lucide-react";
@@ -12,6 +13,12 @@ import {
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
+  {
+    href: "/mess",
+    title: "Mess",
+    icon: Utensils,
+    roles: ["owner", "warden", "resident"],
+  },
   {
     href: "/visitors",
     title: "Visitors",
