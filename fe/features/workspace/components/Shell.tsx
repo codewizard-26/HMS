@@ -1,3 +1,4 @@
+import { CalendarCheck } from "lucide-react";
 import { BedDouble } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
@@ -10,6 +11,12 @@ import {
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
+  {
+    href: "/attendance",
+    title: "Attendance",
+    icon: CalendarCheck,
+    roles: ["owner", "warden", "resident"],
+  },
   { href: "/portal", title: "My stay", icon: BedDouble, roles: ["resident"] },
   {
     href: "/",

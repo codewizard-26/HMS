@@ -1,3 +1,4 @@
+import { attendanceRoutes } from "./routes/attendance.js";
 import { portalRoutes } from "./routes/portal.js";
 import { staffRoutes } from "./routes/staff.js";
 import { ticketRoutes } from "./routes/tickets.js";
@@ -30,5 +31,6 @@ export function buildApi() {
   api.register(ticketRoutes, { prefix: "/api" });
   api.register(staffRoutes, { prefix: "/api" });
   api.register(portalRoutes, { prefix: "/api" });
+  api.register(attendanceRoutes, { prefix: "/api" });
   return api;
 }

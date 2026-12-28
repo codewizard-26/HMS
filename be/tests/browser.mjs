@@ -106,6 +106,23 @@ try {
   await resident.getByLabel("Issue").fill("Window latch");
   await resident.getByRole("button", { name: "Submit complaint" }).click();
   await resident.getByText("Window latch").waitFor();
+  const day = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "Asia/Kolkata",
+  });
+  await resident.getByRole("link", { name: "Attendance" }).click();
+  await resident.getByLabel("First day").fill(day);
+  await resident.getByLabel("Last day").fill(day);
+  await resident.getByLabel("Reason").fill("Family visit");
+  await resident.getByRole("button", { name: "Request leave" }).click();
+  await resident.getByText("Pending").waitFor();
+  await page.getByRole("link", { name: "Attendance" }).click();
+  await click("Approve");
+  await page.getByText("Approved leave").waitFor();
+  await click("Absent");
+  await page.getByRole("button", { name: "Absent", disabled: true }).waitFor();
+  await resident.reload();
+  await resident.getByText("Approved leave").waitFor();
+
   await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();
   await click("Confirm checkout");
