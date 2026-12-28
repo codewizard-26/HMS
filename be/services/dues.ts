@@ -46,7 +46,7 @@ export async function recordReceipt(org: string, input: ReceiptInput) {
   return result.rows[0];
 }
 
-export async function listDues(org: string) {
+export async function listDues(org: string, stayId: string | null = null) {
   const result = await db().query(
     `
    SELECT d.id,d.description,d.amount,d.paid,d.due_on::text AS "dueOn",
@@ -59,9 +59,9 @@ export async function listDues(org: string) {
      ),'[]') AS receipts
    FROM dues d JOIN stays s ON s.id=d.stay_id
    JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id
-   WHERE p.organization_id=$1
+   WHERE p.organization_id=$1 AND ($2::uuid IS NULL OR s.id=$2)
    ORDER BY (d.amount=d.paid),d.due_on,d.created_at DESC`,
-    [org],
+    [org, stayId],
   );
   return result.rows;
 }

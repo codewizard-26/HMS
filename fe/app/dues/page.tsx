@@ -8,7 +8,8 @@ export default async function Dues({
   searchParams: Promise<{ error?: string }>;
 }) {
   const user = await currentUser();
-  if (!user || user.role === "warden") redirect("/");
+  if (!user || user.role === "resident" || user.role === "warden")
+    redirect("/");
   return (
     <Shell role={user.role} path="/dues" name={user.name}>
       <Ledger error={(await searchParams).error} />

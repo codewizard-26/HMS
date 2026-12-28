@@ -11,6 +11,7 @@ export default async function Home({
   const params = await searchParams;
   const signup = params.signup === "1";
   const user = await currentUser();
+  if (user?.role === "resident") redirect("/portal");
   if (user?.role === "accountant") redirect("/dues");
   return user ? (
     <Workspace role={user.role} error={params.error} name={user.name} />

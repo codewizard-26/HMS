@@ -86,9 +86,33 @@ try {
     ),
   );
   await page.getByRole("link", { name: "Overview" }).click();
+
+  await page.getByRole("link", { name: "Staff" }).click();
+  await fill("email", "resident@example.org");
+  await page.locator("select[name=role]").selectOption("resident");
+  await page.locator("select[name=stayId]").selectOption({ index: 1 });
+  await click("Create invite");
+  const residentCode = await page.locator("code").innerText();
+  const resident = await browser.newPage({
+    viewport: { width: 375, height: 800 },
+  });
+  resident.setDefaultTimeout(8000);
+  await resident.goto(new URL("/?join=1", page.url()).href);
+  await resident.getByLabel("Invite code").fill(residentCode);
+  await resident.getByLabel("Email address").fill("resident@example.org");
+  await resident.locator("input[name=password]").fill("resident-password");
+  await resident.getByRole("button", { name: "Join workspace" }).click();
+  await resident.getByText("₹1,000.50 left").waitFor();
+  await resident.getByLabel("Issue").fill("Window latch");
+  await resident.getByRole("button", { name: "Submit complaint" }).click();
+  await resident.getByText("Window latch").waitFor();
+  await page.getByRole("link", { name: "Overview" }).click();
   await page.locator("summary").first().click();
   await click("Confirm checkout");
   await page.getByText("Past stays (1)").waitFor();
+  await resident.reload();
+  await resident.getByRole("heading", { name: "Welcome back" }).waitFor();
+  await resident.close();
 
   await page.getByRole("link", { name: "Staff" }).click();
   await fill("email", "staff@example.org");

@@ -1,29 +1,56 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { invite } from "../actions";
-export function Invite() {
+export function Invite({ stays }: { stays: { id: string; label: string }[] }) {
+  const [role, setRole] = useState("warden");
   const [state, action, pending] = useActionState<
     { code?: string; error?: string },
     FormData
   >(invite, {});
   return (
     <form action={action}>
-      <h3>Invite staff</h3>
+      <h3>Invite a member</h3>
       <label>
-        Staff email
+        Email address
         <input name="email" type="email" required autoComplete="off" />
       </label>
       <label>
         Role
-        <select name="role">
+        <select
+          name="role"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        >
           <option value="warden">Warden</option>
           <option value="accountant">Accountant</option>
+          <option value="resident">Resident</option>
         </select>
       </label>
-      <p>
-        Wardens manage stays and tickets. Accountants manage dues and receipts.
-        Access covers all properties.
-      </p>
+      {role === "resident" ? (
+        <>
+          <label>
+            Active stay
+            <select name="stayId" required defaultValue="">
+              <option disabled value="">
+                Select a resident
+              </option>
+              {stays.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Access ends at checkout. Verify the email and bed before sharing.
+          </p>
+        </>
+      ) : (
+        <p>
+          Wardens manage stays, tickets and daily operations. Accountants manage
+          dues and receipts. Access covers all properties.
+        </p>
+      )}
       <button disabled={pending}>
         {pending ? "Creating…" : "Create invite"}
       </button>

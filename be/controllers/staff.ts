@@ -16,10 +16,10 @@ import { startSession } from "../services/auth.js";
 
 export const list = (req: FastifyRequest) => roster(req.user.org);
 export async function issue(req: FastifyRequest, res: FastifyReply) {
-  const { email, role } = invitation.parse(req.body);
+  const { email, role, stayId } = invitation.parse(req.body);
   res.header("Cache-Control", "no-store");
   return (
-    (await invite(req.user.org, email, role)) ??
+    (await invite(req.user.org, email, role, stayId)) ??
     res.code(409).send({ error: "unavailable" })
   );
 }

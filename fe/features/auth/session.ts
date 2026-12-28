@@ -1,4 +1,5 @@
-export type Role = "owner" | "warden" | "accountant";
+import { redirect } from "next/navigation";
+export type Role = "owner" | "warden" | "accountant" | "resident";
 import { cookies } from "next/headers";
 import { request, session } from "../../lib/api";
 export async function currentUser() {
@@ -12,4 +13,10 @@ export async function currentUser() {
     role: Role;
     email: string;
   }>;
+}
+
+export async function requireRole(...roles: Role[]) {
+  const user = await currentUser();
+  if (!user || !roles.includes(user.role)) redirect("/");
+  return user;
 }

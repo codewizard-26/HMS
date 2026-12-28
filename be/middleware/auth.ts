@@ -20,4 +20,6 @@ export function allow(...roles: User["role"][]) {
 }
 export const requireOwner = allow("owner");
 export const operations = allow("owner", "warden");
-export const signedIn = allow("owner", "warden", "accountant");
+export const staffOnly = allow("owner", "warden", "accountant");
+
+export const signedIn = allow("owner", "warden", "accountant", "resident");

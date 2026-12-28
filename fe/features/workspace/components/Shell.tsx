@@ -1,3 +1,4 @@
+import { BedDouble } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
   Building2,
@@ -9,10 +10,26 @@ import {
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
-  { href: "/", title: "Overview", icon: LayoutGrid },
-  { href: "/dues", title: "Dues", icon: ReceiptText },
-  { href: "/tickets", title: "Tickets", icon: Wrench },
-  { href: "/staff", title: "Staff", icon: Users },
+  { href: "/portal", title: "My stay", icon: BedDouble, roles: ["resident"] },
+  {
+    href: "/",
+    title: "Overview",
+    roles: ["owner", "warden"],
+    icon: LayoutGrid,
+  },
+  {
+    href: "/dues",
+    title: "Dues",
+    roles: ["owner", "accountant"],
+    icon: ReceiptText,
+  },
+  {
+    href: "/tickets",
+    title: "Tickets",
+    roles: ["owner", "warden"],
+    icon: Wrench,
+  },
+  { href: "/staff", title: "Staff", roles: ["owner"], icon: Users },
 ];
 export function Shell({
   name,
@@ -37,13 +54,7 @@ export function Shell({
       </header>
       <nav aria-label="Workspace">
         {pages
-          .filter(
-            (p) =>
-              role === "owner" ||
-              (role === "warden"
-                ? ["/", "/tickets"].includes(p.href)
-                : p.href === "/dues"),
-          )
+          .filter((page) => page.roles.includes(role))
           .map(({ href, title, icon: Icon }) => (
             <a
               key={href}

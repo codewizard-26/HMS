@@ -53,3 +53,19 @@ export async function occupiedRoom(t: TestContext) {
   ).json().id;
   return { owner, other, roomId, stayId, get, post };
 }
+
+export async function residentRoom(t: TestContext) {
+  const room = await occupiedRoom(t);
+  const email = "resident@example.org";
+  const code = (
+    await room.post(
+      "staff/invite",
+      { role: "resident", email, stayId: room.stayId },
+      room.owner,
+    )
+  ).json().code;
+  const resident = (
+    await room.post("join", { email, code, password: "a-test-password" })
+  ).json().token as string;
+  return { ...room, resident };
+}

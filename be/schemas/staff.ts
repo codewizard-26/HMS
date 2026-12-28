@@ -2,7 +2,11 @@ import { z } from "zod";
 import { credentials } from "./auth.js";
 export const invitation = credentials
   .pick({ email: true })
-  .extend({ role: z.enum(["warden", "accountant"]) });
+  .extend({
+    role: z.enum(["warden", "accountant", "resident"]),
+    stayId: z.uuid().optional(),
+  })
+  .refine((v) => (v.role === "resident") === Boolean(v.stayId));
 export const redemption = credentials.extend({
   code: z
     .string()

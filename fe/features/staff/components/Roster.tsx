@@ -1,3 +1,4 @@
+import { listStays } from "../../stays/data";
 import { request } from "../../../lib/api";
 import { cancel, setAccess } from "../actions";
 import { Invite } from "./Invite";
@@ -7,15 +8,15 @@ type RosterData = {
   pending: (Entry & { expiresAt: string })[];
 };
 export async function Roster() {
-  const response = await request("staff");
+  const [response, stays] = await Promise.all([request("staff"), listStays()]);
   if (!response.ok) throw Error("Unable to load staff");
   const { members, pending }: RosterData = await response.json();
   return (
     <div className="columns">
       <div>
         <section>
-          <h3>Staff accounts</h3>
-          {!members.length && <p>No staff have joined yet.</p>}
+          <h3>Member accounts</h3>
+          {!members.length && <p>No members have joined yet.</p>}
           {members.map((m) => (
             <article key={m.id}>
               <div>
@@ -68,7 +69,21 @@ export async function Roster() {
         </section>
       </div>
       <aside>
-        <Invite />
+        <Invite
+          stays={stays
+            .filter((s) => !s.departed)
+            .map((s) => ({
+              id: s.id,
+              label:
+                s.resident +
+                " / " +
+                s.property +
+                " / " +
+                s.number +
+                " / Bed " +
+                s.bed,
+            }))}
+        />
       </aside>
     </div>
   );
