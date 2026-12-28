@@ -22,7 +22,8 @@ export async function access(data: FormData) {
       (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") + "error=" + error,
     );
   }
-  const { token } = await response.json();
+  const { token, verificationRequired } = await response.json();
+  if (verificationRequired) redirect("/account?purpose=verify");
   (await cookies()).set(session, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

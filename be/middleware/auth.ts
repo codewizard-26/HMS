@@ -11,7 +11,7 @@ export function token(req: FastifyRequest) {
 }
 export function allow(...roles: User["role"][]) {
   return async (req: FastifyRequest, res: FastifyReply) => {
-    const user = await currentUser(token(req));
+    const user = await currentUser(token(req), Boolean(req.server.mailer));
     if (!user) return res.code(401).send({ error: "session" });
     if (!roles.includes(user.role))
       return res.code(403).send({ error: "forbidden" });

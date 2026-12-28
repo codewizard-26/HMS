@@ -4,21 +4,23 @@
   "type": "module",
   "scripts": {
     "test:browser": "node tests/browser.mjs",
-    "dev": "node --env-file-if-exists=../.env.local --watch --import tsx server.ts",
+    "dev": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local --watch --import tsx server.ts",
     "start": "node dist/server.js",
     "build": "tsc",
     "check": "tsc --noEmit",
-    "migrate": "node --env-file-if-exists=../.env.local scripts/migrate.mjs",
+    "migrate": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/migrate.mjs",
     "test": "tsc && node --test dist/tests/*.test.js"
   },
   "dependencies": {
     "@fastify/rate-limit": "^10.0.0",
     "fastify": "^5.0.0",
+    "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.16"
   }

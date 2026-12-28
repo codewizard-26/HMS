@@ -1,10 +1,12 @@
 import { Building2, ArrowRight } from "lucide-react";
 import { access } from "../actions";
 export function Access({
+  done,
   join,
   signup,
   error,
 }: {
+  done?: string;
   join: boolean;
   signup: boolean;
   error?: string;
@@ -45,6 +47,13 @@ export function Access({
                 ? "Set up your organization and owner account."
                 : "Sign in to manage your hostel."}
           </p>
+          {done && (
+            <p role="status">
+              {done === "verify"
+                ? "Email verified. Sign in to continue."
+                : "Password updated. Sign in with your new password."}
+            </p>
+          )}
           {error && (
             <p role="alert">
               {error === "limit"
@@ -102,6 +111,7 @@ export function Access({
               ? "Already registered? Sign in"
               : "Create a workspace"}
           </a>
+          {!signup && !join && <a href="/account">Forgot password?</a>}
           {!signup && !join && <a href="/?join=1">Join with an invite code</a>}
         </form>
       </section>

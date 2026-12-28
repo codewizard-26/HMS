@@ -193,7 +193,39 @@ try {
   await page.getByText("Collected · 7 days").waitFor();
   await click("Sign out");
   await page.getByRole("heading", { name: "Welcome back" }).waitFor();
-  console.log("Owner workflow passed");
+
+  const inbox = [];
+  api.mailer = async (_email, _purpose, code) => {
+    inbox.push(code);
+  };
+  const email = "test@example.org";
+  const enterCode = async () => {
+    await fill("email", email);
+    await click("Send code");
+    await page.getByLabel("One-time code").waitFor();
+    for (let i = 0; !inbox.length && i < 100; i++)
+      await new Promise((done) => setTimeout(done, 10));
+    await fill("code", inbox.shift());
+  };
+  await fill("email", email);
+  await fill("password", "example-password");
+  await click("Sign in");
+  await page.getByText("Verify your email", { exact: true }).first().waitFor();
+  await enterCode();
+  await click("Verify email");
+  await page.getByText("Email verified. Sign in to continue.").waitFor();
+  await page.getByText("Forgot password?").click();
+  await enterCode();
+  await fill("password", "updated-example-password");
+  await click("Update password");
+  await page
+    .getByText("Password updated. Sign in with your new password.")
+    .waitFor();
+  await fill("email", email);
+  await fill("password", "updated-example-password");
+  await click("Sign in");
+  await page.getByRole("heading", { name: "Maple Group" }).waitFor();
+  console.log("Owner, resident, staff and account recovery workflows passed");
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

@@ -128,3 +128,27 @@ p {
     padding: 28px 20px;
   }
 }
+
+.account {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.account section {
+  width: min(100%, 440px);
+  min-width: 0;
+  background: white;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  padding: 28px;
+}
+.account p {
+  margin: 14px 0;
+}
+.account label {
+  min-width: 0;
+}
+.account input[readonly] {
+  background: #eef3f0;
+}

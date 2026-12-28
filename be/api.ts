@@ -1,3 +1,5 @@
+import type { Mailer } from "./lib/mail.js";
+import { recoveryRoutes } from "./routes/recovery.js";
 import { trackActivity } from "./middleware/activity.js";
 import { reportsRoutes } from "./routes/reports.js";
 import { subscriptionRoutes } from "./routes/subscription.js";
@@ -14,10 +16,15 @@ import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
 import { authRoutes } from "./routes/auth.js";
-export function buildApi() {
+export function buildApi(mailer: Mailer | null = null) {
   const api = Fastify({ bodyLimit: 16384 });
+  api.decorate("mailer", mailer);
+  api.addHook("onRequest", async (_req, res) => {
+    res.header("Cache-Control", "no-store");
+    res.header("X-Content-Type-Options", "nosniff");
+  });
   trackActivity(api);
-  api.register(rateLimit, { global: false });
+  api.register(rateLimit, { global: false, hook: "preHandler" });
   api.setErrorHandler(
     (err: Error & { code?: string; statusCode?: number }, req, res) => {
       if (err instanceof z.ZodError)
@@ -42,5 +49,6 @@ export function buildApi() {
   api.register(messRoutes, { prefix: "/api" });
   api.register(subscriptionRoutes, { prefix: "/api" });
   api.register(reportsRoutes, { prefix: "/api" });
+  api.register(recoveryRoutes, { prefix: "/api" });
   return api;
 }

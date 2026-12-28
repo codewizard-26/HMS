@@ -27,13 +27,13 @@ export async function authenticate(email: string, password: string) {
   const {
     rows: [user],
   } = await db().query(
-    "SELECT id,password_hash FROM accounts WHERE email=$1 AND enabled AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=accounts.stay_id AND departed IS NULL))",
+    "SELECT id,password_hash,verified_at FROM accounts WHERE email=$1 AND enabled AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=accounts.stay_id AND departed IS NULL))",
     [email],
   );
   const [salt, hash] = user?.password_hash.split(":") ?? ["missing", ""];
   const key = (await derive(password, salt, 64)) as Buffer;
   return user && timingSafeEqual(key, Buffer.from(hash, "hex"))
-    ? (user.id as string)
+    ? { id: user.id as string, verified: Boolean(user.verified_at) }
     : null;
 }
 
@@ -45,7 +45,7 @@ export async function startSession(id: string) {
   );
   return token;
 }
-export async function currentUser(token: string) {
+export async function currentUser(token: string, verifiedOnly = false) {
   if (!token) return null;
   const { rows } = await db().query<{
     org: string;
@@ -57,8 +57,8 @@ export async function currentUser(token: string) {
     `
  SELECT o.id org,o.name,a.email,a.role,a.stay_id AS "stayId" FROM sessions s
  JOIN accounts a ON a.id=s.account_id JOIN organizations o ON o.id=a.organization_id
- WHERE (a.stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=a.stay_id AND departed IS NULL)) AND a.enabled AND token_hash=$1 AND expires_at>now()`,
-    [digest(token)],
+ WHERE (NOT $2::boolean OR a.verified_at IS NOT NULL) AND (a.stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=a.stay_id AND departed IS NULL)) AND a.enabled AND token_hash=$1 AND expires_at>now()`,
+    [digest(token), verifiedOnly],
   );
   return rows[0] ?? null;
 }

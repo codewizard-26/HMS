@@ -17,6 +17,7 @@ export default async function Home({
     <Workspace role={user.role} error={params.error} name={user.name} />
   ) : (
     <Access
+      done={params.done}
       join={params.join === "1" && !signup}
       signup={signup}
       error={params.error}

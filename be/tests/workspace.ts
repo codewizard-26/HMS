@@ -1,10 +1,11 @@
+import type { Mailer } from "../lib/mail.js";
 import type { TestContext } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
 import { buildApi } from "../api.js";
 import { pool } from "../lib/db.js";
 
-export async function workspace(t: TestContext) {
+export async function workspace(t: TestContext, mailer: Mailer | null = null) {
   const pg = await PGlite.create();
   process.env.DATABASE_URL = "postgres://localhost/unused";
   t.mock.method(pool(), "query", pg.query.bind(pg));
@@ -12,7 +13,7 @@ export async function workspace(t: TestContext) {
     query: pg.query.bind(pg),
     release() {},
   }));
-  const api = buildApi();
+  const api = buildApi(mailer);
   t.after(async () => {
     await api.close();
     await pool().end();
