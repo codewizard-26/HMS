@@ -2,9 +2,13 @@ import pg from "pg";
 import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 
-const url = process.env.DATABASE_URL_UNPOOLED;
-if (!url) throw Error("Set DATABASE_URL_UNPOOLED in .env.local first");
-const client = new pg.Client({ connectionString: url });
+import { directUrl } from "./direct.mjs";
+const url = directUrl();
+
+const client = new pg.Client({
+  connectionString: url,
+  connectionTimeoutMillis: 15000,
+});
 await client.connect();
 try {
   await client.query("BEGIN");

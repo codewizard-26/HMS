@@ -8,6 +8,14 @@ Use Node 22.20+ and npm. From the repository root run `npm ci`, copy `.env.examp
 
 Use `npm run check`, `npm test` and `npm run build` before committing. Append new numbered SQL migrations instead of changing applied files. Keep production secrets in the runtime environment.
 
+## Demo accounts and Neon setup
+
+Run `npm run demo` to start a disposable preview at http://127.0.0.1:4310. It uses local PGlite and resets on restart. Open `DEMO.local.md` in the repository root for the five generated email IDs and passwords. Use **Sign in** and switch accounts by signing out. The demo includes Maple Grove Hostels, one property, four rooms, one active stay, sample dues, a receipt, attendance, leave, a visit, a menu and a ticket.
+
+On a dedicated development branch, run `npm run demo:setup` to apply all migrations and load the same demo into Neon. The backend reads `be/.env` and then root `.env.local`. The migration runner can derive a direct Neon URL from a pooled URL when DATABASE_URL_UNPOOLED is absent. If DNS or PostgreSQL access is blocked, run `npm run demo:export`, open the intended branch and database in Neon SQL Editor and run all of `.neon-demo/setup.sql`. Refresh the public schema. The generated SQL contains password hashes. Keep both generated files private. Reruns preserve existing accounts and do not reset passwords.
+
+The demo super admin has a read-only organization overview, restricted to the marked demo organization. This role cannot be issued by invitation. Use `npm run test:demo` with Chrome while the local preview is running. Use `npm run migrate` alone for real environments.
+
 ## Delivery phases
 
 1. Organization owner signup, sign-in and revocable sessions.

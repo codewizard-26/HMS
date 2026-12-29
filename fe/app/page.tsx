@@ -11,6 +11,7 @@ export default async function Home({
   const params = await searchParams;
   const signup = params.signup === "1";
   const user = await currentUser();
+  if (user?.role === "super_admin") redirect("/platform");
   if (user?.role === "resident") redirect("/portal");
   if (user?.role === "accountant") redirect("/dues");
   return user ? (

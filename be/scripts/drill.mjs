@@ -79,6 +79,22 @@ try {
   running = true;
   run("node", "scripts/migrate.mjs");
   run("node", "scripts/migrate.mjs");
+
+  if (process.argv.includes("--demo")) {
+    await query("postgres", "CREATE DATABASE demo");
+    const source = env.DATABASE_URL_UNPOOLED;
+    env.DATABASE_URL_UNPOOLED = url + "/demo";
+    run("node", "scripts/demo.mjs", "setup");
+    run("node", "scripts/demo.mjs", "setup");
+    run("node", "scripts/migrate.mjs");
+    const seeded = await query(
+      "demo",
+      "SELECT count(*)::int AS accounts,count(DISTINCT role)::int AS roles FROM accounts",
+    );
+    assert.deepEqual(seeded.rows, [{ accounts: 5, roles: 5 }]);
+    env.DATABASE_URL_UNPOOLED = source;
+    console.log("Idempotent PostgreSQL demo setup passed");
+  }
   await query("postgres", "CREATE DATABASE recovered");
   await query(
     "postgres",

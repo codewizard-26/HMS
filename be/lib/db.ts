@@ -1,6 +1,15 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Pool, type PoolClient } from "pg";
-const transaction = new AsyncLocalStorage<PoolClient>();
+type Connection = Pick<PoolClient, "query">;
+interface LocalDatabase extends Connection {
+  transaction<T>(work: (client: Connection) => Promise<T>): Promise<T>;
+}
+let local: LocalDatabase | undefined;
+export function useLocalDatabase(database: LocalDatabase) {
+  if (instance || local) throw Error("Database already initialized");
+  local = database;
+}
+const transaction = new AsyncLocalStorage<Connection>();
 let instance: Pool | undefined;
 export function pool() {
   const connectionString = process.env.DATABASE_URL;
@@ -20,10 +29,12 @@ export function pool() {
   return instance;
 }
 export function db(): Pick<Pool, "query"> {
-  return transaction.getStore() ?? pool();
+  return transaction.getStore() ?? local ?? pool();
 }
 
 export async function atomic<T>(work: () => Promise<T>) {
+  if (local)
+    return local.transaction((client) => transaction.run(client, work));
   const client = await pool().connect();
   try {
     await client.query("BEGIN");

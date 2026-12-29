@@ -12,3 +12,6 @@ be/dist/
 backups/
 *.dump
 *.dump.partial
+
+DEMO.local.md
+.neon-demo/

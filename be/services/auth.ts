@@ -49,7 +49,7 @@ export async function currentUser(token: string, verifiedOnly = false) {
   if (!token) return null;
   const { rows } = await db().query<{
     org: string;
-    role: "owner" | "warden" | "accountant" | "resident";
+    role: "owner" | "warden" | "accountant" | "resident" | "super_admin";
     stayId: string | null;
     name: string;
     email: string;

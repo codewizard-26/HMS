@@ -12,7 +12,11 @@
     "test": "tsc && node --test dist/tests/*.test.js",
     "backup": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/archive.mjs backup",
     "restore": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/archive.mjs restore",
-    "test:restore": "node scripts/drill.mjs"
+    "test:restore": "node scripts/drill.mjs",
+    "demo:export": "node scripts/demo.mjs export",
+    "demo:setup": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/demo.mjs setup",
+    "demo": "node scripts/demo-server.mjs",
+    "test:demo": "node tests/demo.mjs"
   },
   "dependencies": {
     "@fastify/rate-limit": "^10.0.0",

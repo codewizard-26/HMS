@@ -4,7 +4,7 @@ import { digest, hashPassword } from "./auth.js";
 
 export async function roster(org: string) {
   const members = await db().query(
-    "SELECT id,email,role,enabled FROM accounts WHERE organization_id=$1 AND role <> 'owner' AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=accounts.stay_id AND departed IS NULL)) ORDER BY email",
+    "SELECT id,email,role,enabled FROM accounts WHERE organization_id=$1 AND role NOT IN ('owner','super_admin') AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=accounts.stay_id AND departed IS NULL)) ORDER BY email",
     [org],
   );
   const pending = await db().query(
@@ -60,7 +60,7 @@ export async function setAccess(org: string, id: string, enabled: boolean) {
   const result = await db().query(
     `
  WITH changed AS (
- UPDATE accounts SET enabled=$3 WHERE organization_id=$1 AND id=$2 AND role <> 'owner'
+ UPDATE accounts SET enabled=$3 WHERE organization_id=$1 AND id=$2 AND role NOT IN ('owner','super_admin')
  AND enabled <> $3 RETURNING id
  ), revoked AS (DELETE FROM sessions WHERE account_id IN (SELECT id FROM changed))
  SELECT id FROM changed`,

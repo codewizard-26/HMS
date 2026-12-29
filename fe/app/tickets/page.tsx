@@ -8,7 +8,12 @@ export default async function Tickets({
   searchParams: Promise<{ error?: string }>;
 }) {
   const user = await currentUser();
-  if (!user || user.role === "resident" || user.role === "accountant")
+  if (
+    !user ||
+    user.role === "super_admin" ||
+    user.role === "resident" ||
+    user.role === "accountant"
+  )
     redirect("/");
   return (
     <Shell role={user.role} path="/tickets" name={user.name}>

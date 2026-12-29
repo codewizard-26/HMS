@@ -9,7 +9,12 @@ export default async function Receipt({
   params: Promise<{ id: string }>;
 }) {
   const user = await currentUser();
-  if (!user || user.role === "resident" || user.role === "warden")
+  if (
+    !user ||
+    user.role === "super_admin" ||
+    user.role === "resident" ||
+    user.role === "warden"
+  )
     redirect("/");
   const { id } = await params;
   const due = (await listDues()).find((d) =>

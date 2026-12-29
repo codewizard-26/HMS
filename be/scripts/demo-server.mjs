@@ -1,0 +1,11 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+import { buildApi } from "../dist/api.js";
+import { useLocalDatabase } from "../dist/lib/db.js";
+const pg = await PGlite.create();
+await pg.exec(await readFile("../.neon-demo/setup.sql", "utf8"));
+useLocalDatabase(pg);
+const api = buildApi();
+api.addHook("onClose", async () => pg.close());
+await api.listen({ host: "127.0.0.1", port: 4311 });
+console.log("Demo running with disposable data at http://127.0.0.1:4310");
