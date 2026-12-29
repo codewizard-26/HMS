@@ -1,3 +1,4 @@
+import { databaseCode, databaseFailure } from "./lib/db-errors.js";
 import { healthRoutes } from "./routes/health.js";
 import { platformRoutes } from "./routes/platform.js";
 import type { Mailer } from "./lib/mail.js";
@@ -32,11 +33,15 @@ export function buildApi(mailer: Mailer | null = null) {
     (err: Error & { code?: string; statusCode?: number }, req, res) => {
       if (err instanceof z.ZodError)
         return res.code(400).send({ error: "invalid" });
-      if (err.code === "23505")
-        return res.code(409).send({ error: "duplicate" });
+      const failure = databaseFailure(err);
+      if (failure) {
+        if (failure.status === 503)
+          console.error("Database unavailable", req.id, databaseCode(err));
+        return res.code(failure.status).send({ error: failure.error });
+      }
       if (err.statusCode && err.statusCode < 500)
         return res.code(err.statusCode).send({ error: "request" });
-      console.error(req.id, err.code ?? err.name);
+      console.error(req.id, databaseCode(err) ?? err.name);
       return res.code(500).send({ error: "server" });
     },
   );

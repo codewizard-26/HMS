@@ -1,9 +1,11 @@
+import { drizzle } from "drizzle-orm/pglite";
+import * as schema from "../dist/db/schema.js";
 import { chromium } from "playwright";
 import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { buildApi } from "../dist/api.js";
-import { pool } from "../dist/lib/db.js";
+import { useLocalDatabase, closeDatabase } from "../dist/lib/db.js";
 import next from "next";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -11,8 +13,7 @@ import { resolve } from "node:path";
 process.env.DATABASE_URL = "postgres://localhost/unused";
 process.env.NODE_ENV = "production";
 const pg = await PGlite.create();
-pool().query = pg.query.bind(pg);
-pool().connect = async () => ({ query: pg.query.bind(pg), release() {} });
+useLocalDatabase(drizzle(pg, { schema }));
 for (const file of (await readdir("migrations")).sort())
   await pg.exec(await readFile("migrations/" + file, "utf8"));
 const api = buildApi();

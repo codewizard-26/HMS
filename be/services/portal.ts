@@ -1,26 +1,46 @@
+import { stays, properties, rooms, tickets, updates } from "../db/schema.js";
+import { and, eq, desc, isNull, sql } from "drizzle-orm";
 import { db } from "../lib/db.js";
 import { listDues } from "./dues.js";
 
 export async function portal(org: string, stayId: string) {
-  const {
-    rows: [stay],
-  } = await db().query(
-    `
- SELECT s.resident,s.bed,s.arrived,r.number,p.name AS property
- FROM stays s JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id
- WHERE p.organization_id=$1 AND s.id=$2 AND s.departed IS NULL`,
-    [org, stayId],
-  );
+  const [stay] = await db()
+    .select({
+      resident: stays.resident,
+      bed: stays.bed,
+      arrived: stays.arrived,
+      number: rooms.number,
+      property: properties.name,
+    })
+    .from(stays)
+    .innerJoin(rooms, eq(rooms.id, stays.roomId))
+    .innerJoin(properties, eq(properties.id, rooms.propertyId))
+    .where(
+      and(
+        eq(properties.organizationId, org),
+        eq(stays.id, stayId),
+        isNull(stays.departed),
+      ),
+    );
   if (!stay) return null;
   const dues = await listDues(org, stayId);
-  const tickets = await db().query(
-    `
- SELECT t.id,t.title,COALESCE(u.status,'Open') AS status FROM tickets t
- LEFT JOIN ticket_updates u ON u.ticket_id=t.id AND t.version=u.version
- WHERE t.stay_id=$1 ORDER BY t.created_at DESC`,
-    [stayId],
-  );
-  return { stay, dues, tickets: tickets.rows };
+  const complaints = await db()
+    .select({
+      id: tickets.id,
+      title: tickets.title,
+      status: sql<string>`coalesce(${updates.status},'Open')`,
+    })
+    .from(tickets)
+    .leftJoin(
+      updates,
+      and(
+        eq(updates.ticketId, tickets.id),
+        eq(updates.version, tickets.version),
+      ),
+    )
+    .where(eq(tickets.stayId, stayId))
+    .orderBy(desc(tickets.createdAt));
+  return { stay, dues, tickets: complaints };
 }
 export async function complain(
   org: string,
@@ -28,13 +48,10 @@ export async function complain(
   title: string,
   details: string,
 ) {
-  const { rows } = await db().query(
-    `
+  const { rows } = await db().execute(sql`
  INSERT INTO tickets(room_id,stay_id,kind,title,details,priority)
- SELECT s.room_id,s.id,'Complaint',$3,$4,'Normal'
+ SELECT s.room_id,s.id,'Complaint',${title},${details},'Normal'
  FROM stays s JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id
- WHERE p.organization_id=$1 AND s.id=$2 AND s.departed IS NULL RETURNING id`,
-    [org, stayId, title, details],
-  );
+ WHERE p.organization_id=${org} AND s.id=${stayId} AND s.departed IS NULL RETURNING id`);
   return rows[0];
 }

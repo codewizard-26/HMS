@@ -1,3 +1,4 @@
+import { activity } from "../db/schema.js";
 import type { FastifyInstance } from "fastify";
 import { atomic, db } from "../lib/db.js";
 import { z } from "zod";
@@ -46,16 +47,15 @@ export function trackActivity(api: FastifyInstance) {
                 body.stayId,
             );
           const path = route.url.replace(/^\/api\//, "");
-          await db().query(
-            "INSERT INTO activity(organization_id,actor,role,action,subject) VALUES ($1,$2,$3,$4,$5)",
-            [
-              user.org,
-              user.email,
-              user.role,
-              actions[path] ?? path,
-              subject.data ?? null,
-            ],
-          );
+          await db()
+            .insert(activity)
+            .values({
+              organizationId: user.org,
+              actor: user.email,
+              role: user.role,
+              action: actions[path] ?? path,
+              subject: subject.data ?? null,
+            });
         }
         return result;
       });

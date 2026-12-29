@@ -3,19 +3,17 @@ import type { TestContext } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
 import { buildApi } from "../api.js";
-import { pool } from "../lib/db.js";
+import { drizzle } from "drizzle-orm/pglite";
+import * as schema from "../db/schema.js";
+import { useLocalDatabase, closeDatabase } from "../lib/db.js";
 
 export async function workspace(t: TestContext, mailer: Mailer | null = null) {
   const pg = await PGlite.create();
-  process.env.DATABASE_URL = "postgres://localhost/unused";
-  t.mock.method(pool(), "query", pg.query.bind(pg));
-  t.mock.method(pool(), "connect", async () => ({
-    query: pg.query.bind(pg),
-    release() {},
-  }));
+  useLocalDatabase(drizzle(pg, { schema }));
   const api = buildApi(mailer);
   t.after(async () => {
     await api.close();
+    await closeDatabase();
     await pg.close();
   });
   for (const file of (await readdir("migrations")).sort())

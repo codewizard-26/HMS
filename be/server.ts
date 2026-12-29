@@ -1,11 +1,11 @@
 import { smtpMailer } from "./lib/mail.js";
 import { buildApi } from "./api.js";
-import { pool } from "./lib/db.js";
+import { closeDatabase } from "./lib/db.js";
 if (process.argv.includes("--production")) process.env.NODE_ENV = "production";
 if (!process.env.DATABASE_URL)
   throw Error("Set DATABASE_URL before starting the API");
 const api = buildApi(smtpMailer());
-api.addHook("onClose", async () => pool().end());
+api.addHook("onClose", async () => closeDatabase());
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.once(signal, () => {
     void api.close().catch(() => {

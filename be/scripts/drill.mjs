@@ -92,6 +92,15 @@ try {
       "SELECT count(*)::int AS accounts,count(DISTINCT role)::int AS roles FROM accounts",
     );
     assert.deepEqual(seeded.rows, [{ accounts: 5, roles: 5 }]);
+    env.DATABASE_URL = env.DATABASE_URL_UNPOOLED;
+    run("node", "scripts/check-db.mjs");
+    const { exerciseApi } = await import("../tests/postgres.mjs");
+    await exerciseApi(env.DATABASE_URL_UNPOOLED);
+    const tenants = await query(
+      "demo",
+      "SELECT count(*)::int AS total FROM organizations",
+    );
+    assert.equal(tenants.rows[0].total, 2);
     env.DATABASE_URL_UNPOOLED = source;
     console.log("Idempotent PostgreSQL demo setup passed");
   }
