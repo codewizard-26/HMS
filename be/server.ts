@@ -12,7 +12,8 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
       process.exitCode = 1;
     });
   });
-await api.listen({
+const address = await api.listen({
   port: Number(process.env.API_PORT || 4000),
   host: "127.0.0.1",
 });
+console.log("API listening at", address);
