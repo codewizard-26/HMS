@@ -31,8 +31,7 @@ try {
         await page.getByRole("link", { name: "Staff", exact: true }).count(),
         0,
       );
-    if (user === "admin")
-      await page.getByText(/^super admin$/i).waitFor();
+    if (user === "admin") await page.getByText(/^super admin$/i).waitFor();
     if (user === "resident") await page.getByText("₹3,500.00 left").waitFor();
     assert.ok(
       await page.evaluate(

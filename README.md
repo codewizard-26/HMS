@@ -26,13 +26,13 @@ The demo super admin has a read-only organization overview, restricted to the ma
 6. Organization subscriptions based on room count. Pricing undecided and collection disabled. No Razorpay.
 7. Reporting, audit history, account recovery, tenant isolation review, backups and deployment.
 
-This is a development build. Before public rollout add email verification, abuse controls per client behind the proxy, recovery and operational monitoring.
+See [deployment and recovery](DEPLOYMENT.md) for SMTP, health checks, tenant access, backups and release steps.
 
 ## Structure and checks
 
 In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
 
-Phases 1 through 5 and the room-count settings for Phase 6 are implemented. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
+Core workflows, subscription previews, owner reports, activity logs, account recovery and deployment tooling are available. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
 
 ## Resident dues
 

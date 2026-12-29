@@ -16,7 +16,6 @@ export async function workspace(t: TestContext, mailer: Mailer | null = null) {
   const api = buildApi(mailer);
   t.after(async () => {
     await api.close();
-    await pool().end();
     await pg.close();
   });
   for (const file of (await readdir("migrations")).sort())
@@ -33,7 +32,7 @@ export async function workspace(t: TestContext, mailer: Mailer | null = null) {
       url: "/api/" + path,
       headers: { authorization: "Bearer " + token },
     });
-  return { postgres: pg, post, get };
+  return { postgres: pg, post, get, api };
 }
 
 export async function occupiedRoom(t: TestContext) {

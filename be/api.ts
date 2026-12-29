@@ -1,3 +1,4 @@
+import { healthRoutes } from "./routes/health.js";
 import { platformRoutes } from "./routes/platform.js";
 import type { Mailer } from "./lib/mail.js";
 import { recoveryRoutes } from "./routes/recovery.js";
@@ -24,6 +25,7 @@ export function buildApi(mailer: Mailer | null = null) {
     res.header("Cache-Control", "no-store");
     res.header("X-Content-Type-Options", "nosniff");
   });
+  api.register(healthRoutes);
   trackActivity(api);
   api.register(rateLimit, { global: false, hook: "preHandler" });
   api.setErrorHandler(

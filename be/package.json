@@ -5,7 +5,7 @@
   "scripts": {
     "test:browser": "node tests/browser.mjs",
     "dev": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local --watch --import tsx server.ts",
-    "start": "node dist/server.js",
+    "start": "node dist/server.js --production",
     "build": "tsc",
     "check": "tsc --noEmit",
     "migrate": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local scripts/migrate.mjs",

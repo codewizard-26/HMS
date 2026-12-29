@@ -1,7 +1,18 @@
 import { smtpMailer } from "./lib/mail.js";
 import { buildApi } from "./api.js";
-if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL in .env.local");
-await buildApi(smtpMailer()).listen({
+import { pool } from "./lib/db.js";
+if (process.argv.includes("--production")) process.env.NODE_ENV = "production";
+if (!process.env.DATABASE_URL)
+  throw Error("Set DATABASE_URL before starting the API");
+const api = buildApi(smtpMailer());
+api.addHook("onClose", async () => pool().end());
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.once(signal, () => {
+    void api.close().catch(() => {
+      process.exitCode = 1;
+    });
+  });
+await api.listen({
   port: Number(process.env.API_PORT || 4000),
   host: "127.0.0.1",
 });
