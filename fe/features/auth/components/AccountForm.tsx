@@ -18,11 +18,13 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
             : "Enter the email address you use for Haven."}
       </p>
       {state.error && <p role="alert">{state.error}</p>}
+      {/* Autofill extensions can annotate these controls before hydration. */}
       <form action={action}>
         <input type="hidden" name="purpose" value={purpose} />
         <label>
           Email address
           <input
+            suppressHydrationWarning
             name="email"
             type="email"
             autoComplete="email"
@@ -37,6 +39,7 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
             <label>
               One-time code
               <input
+                suppressHydrationWarning
                 name="code"
                 autoComplete="one-time-code"
                 required
@@ -47,6 +50,7 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
               <label>
                 New password
                 <input
+                  suppressHydrationWarning
                   type="password"
                   autoComplete="new-password"
                   name="password"
@@ -60,6 +64,7 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
           </>
         )}
         <button
+          suppressHydrationWarning
           disabled={pending}
           name="intent"
           value={state.email ? "confirm" : "request"}

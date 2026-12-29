@@ -10,6 +10,11 @@ export async function access(data: FormData) {
     Object.fromEntries(data),
   );
   if (!response.ok) {
+    if (response.status >= 500)
+      redirect(
+        (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") +
+          "error=unavailable",
+      );
     const error =
       response.status === 401
         ? "login"

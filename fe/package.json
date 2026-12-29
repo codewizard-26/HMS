@@ -6,7 +6,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "check": "tsc --noEmit",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "test:hydration": "node tests/hydration.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

@@ -32,6 +32,7 @@ export function Access({
         </div>
       </section>
       <section className="access">
+        {/* Autofill extensions can annotate these controls before hydration. */}
         <form action={access}>
           <h2>
             {join
@@ -56,15 +57,17 @@ export function Access({
           )}
           {error && (
             <p role="alert">
-              {error === "limit"
-                ? "Too many attempts. Try again in a minute."
-                : error === "login"
-                  ? "Incorrect email or password."
-                  : error === "account"
-                    ? "Unable to create account. Try signing in."
-                    : join
-                      ? "Check your email, password and invitation code."
-                      : "Check the details and try again."}
+              {error === "unavailable"
+                ? "The sign-in service is unavailable. Please try again shortly."
+                : error === "limit"
+                  ? "Too many attempts. Try again in a minute."
+                  : error === "login"
+                    ? "Incorrect email or password."
+                    : error === "account"
+                      ? "Unable to create account. Try signing in."
+                      : join
+                        ? "Check your email, password and invitation code."
+                        : "Check the details and try again."}
             </p>
           )}
           <input
@@ -75,22 +78,39 @@ export function Access({
           {join && (
             <label>
               Invite code
-              <input name="code" autoComplete="off" required />
+              <input
+                suppressHydrationWarning
+                name="code"
+                autoComplete="off"
+                required
+              />
             </label>
           )}
           {signup && (
             <label>
               Organization
-              <input name="name" required maxLength={80} />
+              <input
+                suppressHydrationWarning
+                name="name"
+                required
+                maxLength={80}
+              />
             </label>
           )}
           <label>
             Email address
-            <input name="email" type="email" autoComplete="email" required />
+            <input
+              suppressHydrationWarning
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+            />
           </label>
           <label>
             Password
             <input
+              suppressHydrationWarning
               name="password"
               type="password"
               minLength={12}
@@ -102,7 +122,7 @@ export function Access({
             />
             {(join || signup) && "Use at least 12 characters."}
           </label>
-          <button>
+          <button suppressHydrationWarning>
             {join ? "Join workspace" : signup ? "Create workspace" : "Sign in"}
             <ArrowRight size={18} />
           </button>
