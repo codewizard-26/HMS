@@ -1,8 +1,4 @@
 import { z } from "zod";
-export const mark = z.object({
-  stayId: z.uuid(),
-  status: z.enum(["Present", "Absent"]),
-});
 export const leave = z
   .object({
     starts: z.iso.date(),

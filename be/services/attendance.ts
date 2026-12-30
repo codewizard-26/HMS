@@ -2,40 +2,46 @@ import { sql } from "drizzle-orm";
 import { db } from "../lib/db.js";
 import type { LeaveInput } from "../schemas/attendance.js";
 import { localDay as today } from "../db/schema.js";
+import { sessionQuery } from "./auth.js";
 
-export async function register(org: string, stayId: string | null) {
-  const scope = sql`FROM stays s JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id`;
-  const filter = sql`WHERE p.organization_id=${org} AND (${stayId}::uuid IS NULL OR s.id=${stayId}) AND s.departed IS NULL`;
-
-  const roll = await db().execute(sql`
- SELECT s.id,s.resident,p.name AS property,r.number,s.bed,a.status,l.day IS NOT NULL AS "onLeave"
- ${scope}
- LEFT JOIN attendance a ON a.stay_id=s.id AND a.day=${today}
- LEFT JOIN leave_days l ON l.stay_id=s.id AND l.day=${today}
- ${filter} ORDER BY p.name,r.number,s.bed`);
-  const leave = await db().execute(sql`
- SELECT q.id,s.resident,p.name AS property,r.number,s.bed,q.starts::text,q.ends::text,q.reason,q.decision
- ${scope} JOIN leave_requests q ON q.stay_id=s.id
- ${filter} ORDER BY (q.decision='Pending') DESC,q.created_at DESC`);
-  const history = await db().execute(sql`
- SELECT s.resident,p.name AS property,r.number,s.bed,a.day::text,a.status
- ${scope} JOIN attendance a ON a.stay_id=s.id
- ${filter} AND a.day<${today} ORDER BY a.day DESC,s.resident LIMIT 100`);
-  return { roll: roll.rows, leave: leave.rows, history: history.rows };
-}
-export async function markToday(
-  org: string,
-  email: string,
-  stayId: string,
-  status: string,
-) {
-  const result = await db().execute(sql`
- INSERT INTO attendance(stay_id,status,recorded_by)
- SELECT s.id,${status},${email} FROM stays s JOIN rooms r ON r.id=s.room_id JOIN properties p ON p.id=r.property_id
- WHERE p.organization_id=${org} AND s.id=${stayId} AND s.departed IS NULL
- ON CONFLICT(stay_id,day) DO UPDATE SET status=EXCLUDED.status,recorded_by=EXCLUDED.recorded_by,recorded_at=now()
- RETURNING status`);
-  return result.rows[0];
+// Compute the roll and recent history from the same snapshot of approved days.
+// No midnight job is needed. Dates and arrival boundaries use India time.
+export async function register(token: string, verified: boolean) {
+  const { rows } = await db().execute(sql`
+    WITH viewer AS (${sessionQuery(token, verified)}),
+    scope AS (
+      SELECT s.id,s.resident,p.name AS property,r.number,s.bed,
+             (s.arrived AT TIME ZONE 'Asia/Kolkata')::date AS first_day
+      FROM viewer v JOIN properties p ON p.organization_id=v.org
+      JOIN rooms r ON r.property_id=p.id JOIN stays s ON s.room_id=r.id
+      WHERE v.role IN ('owner','warden','resident') AND s.departed IS NULL
+        AND (v.role <> 'resident' OR s.id=v.stay_id)
+    ), roll AS (
+      SELECT s.id,s.resident,s.property,s.number,s.bed,
+        CASE WHEN l.day IS NULL THEN 'Present' ELSE 'Absent' END AS status
+      FROM scope s LEFT JOIN leave_days l ON l.stay_id=s.id AND l.day=${today}
+      ORDER BY s.property,s.number,s.bed
+    ), requests AS (
+      SELECT q.id,s.resident,s.property,s.number,s.bed,q.starts,q.ends,q.reason,q.decision
+      FROM scope s JOIN leave_requests q ON q.stay_id=s.id
+      ORDER BY (q.decision='Pending') DESC,q.created_at DESC
+    ), recent AS (
+      SELECT s.id,s.resident,s.property,s.number,s.bed,${today}-days.n AS day
+      FROM scope s CROSS JOIN generate_series(1,30) AS days(n)
+      WHERE ${today}-days.n >= s.first_day
+      ORDER BY day DESC,s.resident,s.id LIMIT 100
+    ), history AS (
+      SELECT r.*,CASE WHEN l.day IS NULL THEN 'Present' ELSE 'Absent' END AS status
+      FROM recent r LEFT JOIN leave_days l ON l.stay_id=r.id AND l.day=r.day
+      ORDER BY r.day DESC,r.resident,r.id
+    )
+    SELECT v.name,v.role,${today}::text AS day,
+      COALESCE((SELECT json_agg(roll) FROM roll),'[]') AS roll,
+      COALESCE((SELECT json_agg(requests) FROM requests),'[]') AS leave,
+      COALESCE((SELECT json_agg(history) FROM history),'[]') AS history
+    FROM viewer v WHERE v.role IN ('owner','warden','resident')
+  `);
+  return rows[0];
 }
 export async function applyLeave(stayId: string, input: LeaveInput) {
   const result = await db().execute(sql`

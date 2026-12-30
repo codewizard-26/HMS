@@ -1,18 +1,14 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import {
-  register,
-  markToday,
-  applyLeave,
-  decide,
-} from "../services/attendance.js";
-import { mark, leave, review } from "../schemas/attendance.js";
-export const list = (req: FastifyRequest) =>
-  register(req.user.org, req.user.stayId);
-export async function record(req: FastifyRequest, res: FastifyReply) {
-  const { stayId, status } = mark.parse(req.body);
+import { register, applyLeave, decide } from "../services/attendance.js";
+import { leave, review } from "../schemas/attendance.js";
+import { token } from "../middleware/auth.js";
+
+export async function list(req: FastifyRequest, res: FastifyReply) {
+  const session = token(req);
+  if (!session) return res.code(401).send({ error: "session" });
   return (
-    (await markToday(req.user.org, req.user.email, stayId, status)) ??
-    res.code(404).send({ error: "inactive" })
+    (await register(session, Boolean(req.server.mailer))) ??
+    res.code(403).send({ error: "forbidden" })
   );
 }
 export async function apply(req: FastifyRequest, res: FastifyReply) {

@@ -50,10 +50,13 @@ Owners can issue a one-time code under **Staff**. Share it privately with the in
 
 | Role | Access |
 | --- | --- |
-| Owner | All features, including property setup, invitations and account suspension |
+| Platform super admin | Search all organizations and accounts, suspend or restore organizations, revoke sessions and manage staff and resident logins |
+| Owner | Manage their own properties, invitations, staff access and hostel operations |
 | Warden | View inventory, manage stays, tickets, attendance, leave, visitors and meals |
 | Accountant | View current residents and manage dues and receipts, including outstanding balances after checkout |
 | Resident | Own active stay, dues, complaints, attendance, leave, visits and property menu |
+
+The configured platform administrator uses **Platform overview** to select an organization. Suspending an organization blocks sign-in and closes existing user sessions. Restoring it preserves individual account settings. **Manage** can sign out owners and other members. Only staff and resident accounts can be disabled or permanently deleted. Deletion requires the email and preserves stays, dues and receipts. Platform actions are logged against the affected organization.
 
 Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Staff roles apply across all properties in their organization.
 
@@ -61,7 +64,7 @@ Disabling a staff account revokes its sessions. Re-enabling requires a fresh log
 ## Daily workflows
 
 - Under **Staff**, choose Resident and select the current stay. Use one email per account. Check the email, room and bed before sharing the code. Checkout ends access. Returning residents currently need a new email for a new stay.
-- **Attendance** uses India time. Staff mark or correct today's roll call and review leave. Residents request up to 90 inclusive days. Approval appears alongside attendance and does not automatically mark absence.
+- **Attendance** uses India time. Active residents are present by default. Approved leave marks them absent on every covered date, including both endpoints. Pending and declined requests leave attendance unchanged. Staff review requests of up to 90 days. The recent history uses the same rule for up to 100 entries over the preceding 30 days. Legacy manual records remain in the database.
 - In **Visitors**, residents or staff register visits. Staff approve or decline requests and record entry on the visit date. A visitor already inside can still be signed out after the host checks out.
 - In **Mess**, staff publish a menu per property, date and meal. Republishing replaces the menu and retains responses. Residents opt in or skip. Staff mark each serving once on the meal date.
 

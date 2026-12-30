@@ -1,14 +1,13 @@
 import type { Role } from "../../auth/session";
-import { today, indiaDate } from "../../dues/data";
-import { read } from "../../../lib/read";
-import { mark, requestLeave, review } from "../actions";
+import { indiaDate } from "../../dues/data";
+import { requestLeave, review } from "../actions";
 type Location = {
   resident: string;
   property: string;
   number: string;
   bed: number;
 };
-type Entry = Location & { id: string; status: string | null; onLeave: boolean };
+type Entry = Location & { id: string; status: "Present" | "Absent" };
 type Leave = Location & {
   id: string;
   starts: string;
@@ -16,7 +15,10 @@ type Leave = Location & {
   decision: string;
   reason: string;
 };
-type Attendance = {
+export type Attendance = {
+  role: Role;
+  name: string;
+  day: string;
   roll: Entry[];
   leave: Leave[];
   history: (Location & { day: string; status: string })[];
@@ -31,14 +33,15 @@ function Identity({ person }: { person: Location }) {
     </>
   );
 }
-export async function Register({
-  role,
+export function Register({
+  data,
   error,
 }: {
-  role: Role;
+  data: Attendance;
   error?: string;
 }) {
-  const { roll, leave, history } = await read<Attendance>("attendance");
+  const { roll, leave, history, day, role } = data;
+  const absent = roll.filter((p) => p.status === "Absent").length;
   const resident = role === "resident";
   return (
     <>
@@ -51,30 +54,30 @@ export async function Register({
       <div className="columns">
         <div>
           <section>
-            <h3>Roll call · {indiaDate(today())}</h3>
+            <h3>Attendance · {indiaDate(day)}</h3>
+            <p>
+              Residents are present unless they have approved leave for the day.
+            </p>
+            {!resident && roll.length > 0 && (
+              <h4>
+                {roll.length - absent} present · {absent} absent
+              </h4>
+            )}
             {!roll.length && <p>No active stays.</p>}
             {roll.map((person) => (
               <article key={person.id}>
                 <div>
                   <Identity person={person} />
-                  <b>{person.status ?? "Unmarked"}</b>
-                  {person.onLeave && <p>Approved leave</p>}
                 </div>
-                {!resident && (
-                  <form className="row" action={mark}>
-                    <input type="hidden" name="stayId" value={person.id} />
-                    {["Present", "Absent"].map((status) => (
-                      <button
-                        key={status}
-                        name="status"
-                        value={status}
-                        disabled={status === person.status}
-                      >
-                        {status}
-                      </button>
-                    ))}
-                  </form>
-                )}
+                <span
+                  className={
+                    person.status === "Absent" ? "tag Overdue" : "tag Paid"
+                  }
+                >
+                  {person.status === "Absent"
+                    ? "Absent · approved leave"
+                    : "Present"}
+                </span>
               </article>
             ))}
           </section>
@@ -112,11 +115,11 @@ export async function Register({
               <h3>Request leave</h3>
               <label>
                 First day
-                <input required type="date" min={today()} name="starts" />
+                <input required type="date" min={day} name="starts" />
               </label>
               <label>
                 Last day
-                <input required type="date" min={today()} name="ends" />
+                <input required type="date" min={day} name="ends" />
               </label>
               <label>
                 Reason
@@ -127,7 +130,8 @@ export async function Register({
           )}
           <section>
             <h3>Recent attendance</h3>
-            {!history.length && <p>No previous marks for active stays.</p>}
+            <p>Up to 100 entries from the last 30 days.</p>
+            {!history.length && <p>No prior days for active stays.</p>}
             {history.map((row, i) => (
               <article key={i}>
                 <div>
