@@ -57,17 +57,19 @@ export function Access({
           )}
           {error && (
             <p role="alert">
-              {error === "unavailable"
-                ? "The sign-in service is unavailable. Please try again shortly."
-                : error === "limit"
-                  ? "Too many attempts. Try again in a minute."
-                  : error === "login"
-                    ? "Incorrect email or password."
-                    : error === "account"
-                      ? "Unable to create account. Try signing in."
-                      : join
-                        ? "Check your email, password and invitation code."
-                        : "Check the details and try again."}
+              {process.env.NODE_ENV === "development" && error === "showcase"
+                ? "The local presentation server is offline. Run node .neon-demo/start.mjs from the project folder and try again."
+                : error === "unavailable"
+                  ? "The sign-in service is unavailable. Please try again shortly."
+                  : error === "limit"
+                    ? "Too many attempts. Try again in a minute."
+                    : error === "login"
+                      ? "Incorrect email or password."
+                      : error === "account"
+                        ? "Unable to create account. Try signing in."
+                        : join
+                          ? "Check your email, password and invitation code."
+                          : "Check the details and try again."}
             </p>
           )}
           <input

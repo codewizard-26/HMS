@@ -17,6 +17,10 @@ Verify email delivery with a controlled mailbox before inviting users. Existing 
 
 Use a controlled staging organization to confirm that verification, sign-in, password recovery and logout work. Add a property and room, check in a resident and verify that another organization cannot view the stay. Verify staff permissions and check the owner report. Confirm that the retired /platform path returns 404. Check the health probes and logs before routing customer traffic to a new release.
 
+## Local presentation access
+
+When running the separate local presentation server on ports 4310 and 4311, use its own sign-in page at http://127.0.0.1:4310. To also sign in from a Next.js development server on port 3000, set `LOCAL_SHOWCASE_EMAILS` in `fe/.env.development.local` to the comma-separated presentation email addresses. Only these logins and their sessions use the loopback API on port 4311. All other sign-ins, registrations and account recovery requests use the configured primary API. Production builds ignore this setting.
+
 ## Backups and rollback
 
 Install PostgreSQL client tools of a compatible version on the backup host. Use PG_BIN for a nonstandard installation. Set BACKUP_DIR to a private encrypted location outside the checkout. In scheduled infrastructure run `npm run backup` with the direct URL. Choose frequency, off-site replication and retention according to recovery needs. No scheduler is installed by this repository.

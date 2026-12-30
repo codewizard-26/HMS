@@ -1,15 +1,16 @@
 "use server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { request, session } from "../../lib/api";
+import { request, requestAccess, session } from "../../lib/api";
 export async function access(data: FormData) {
   const join = data.get("mode") === "join";
   const signup = data.get("mode") === "signup";
-  const response = await request(
+  const { response, showcase, prefix } = await requestAccess(
     join ? "join" : signup ? "signup" : "login",
     Object.fromEntries(data),
   );
   if (!response.ok) {
+    if (showcase && response.status >= 500) redirect("/?error=showcase");
     if (response.status >= 500)
       redirect(
         (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") +
@@ -29,7 +30,7 @@ export async function access(data: FormData) {
   }
   const { token, verificationRequired } = await response.json();
   if (verificationRequired) redirect("/account?purpose=verify");
-  (await cookies()).set(session, token, {
+  (await cookies()).set(session, prefix + token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
