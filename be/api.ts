@@ -1,3 +1,4 @@
+import { platformRoutes } from "./routes/platform.js";
 import { databaseCode, databaseFailure } from "./lib/db-errors.js";
 import { healthRoutes } from "./routes/health.js";
 import type { Mailer } from "./lib/mail.js";
@@ -44,6 +45,7 @@ export function buildApi(mailer: Mailer | null = null) {
       return res.code(500).send({ error: "server" });
     },
   );
+  api.register(platformRoutes, { prefix: "/api" });
   api.register(authRoutes, { prefix: "/api" });
   api.register(inventoryRoutes, { prefix: "/api" });
   api.register(stayRoutes, { prefix: "/api" });
