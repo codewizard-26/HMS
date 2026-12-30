@@ -7,7 +7,11 @@ export async function healthRoutes(api: FastifyInstance) {
   api.get("/health/ready", async (_req, res) => {
     try {
       await db()
-        .select({ verified: accounts.verifiedAt, demo: organizations.isDemo })
+        .select({
+          verified: accounts.verifiedAt,
+          demo: organizations.isDemo,
+          suspended: organizations.suspendedAt,
+        })
         .from(accounts)
         .innerJoin(organizations, eq(organizations.id, accounts.organizationId))
         .limit(0);

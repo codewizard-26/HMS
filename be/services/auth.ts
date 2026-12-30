@@ -1,6 +1,6 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import { accounts, organizations, sessions } from "../db/schema.js";
-import { activeAccount } from "../db/scope.js";
+import { activeAccount, platformGrant } from "../db/scope.js";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { db, atomic } from "../lib/db.js";
@@ -33,6 +33,7 @@ export async function authenticate(email: string, password: string) {
   const [user] = await db()
     .select({
       id: accounts.id,
+      role: accounts.role,
       passwordHash: accounts.passwordHash,
       verifiedAt: accounts.verifiedAt,
     })
@@ -45,7 +46,7 @@ export async function authenticate(email: string, password: string) {
   return user &&
     expected.length === key.length &&
     timingSafeEqual(key, expected)
-    ? { id: user.id, verified: Boolean(user.verifiedAt) }
+    ? { id: user.id, role: user.role, verified: Boolean(user.verifiedAt) }
     : null;
 }
 export async function startSession(id: string) {
@@ -59,11 +60,11 @@ export async function startSession(id: string) {
     });
   return token;
 }
-export async function currentUser(token: string, verifiedOnly = false) {
-  if (!token) return null;
-  const [user] = await db()
+export function sessionQuery(token: string, verifiedOnly = false) {
+  return db()
     .select({
-      org: organizations.id,
+      org: sql<string>`${organizations.id}`.as("org"),
+      platform: platformGrant().as("platform"),
       name: organizations.name,
       email: accounts.email,
       role: accounts.role,
@@ -80,6 +81,10 @@ export async function currentUser(token: string, verifiedOnly = false) {
         verifiedOnly ? sql`${accounts.verifiedAt} IS NOT NULL` : undefined,
       ),
     );
+}
+export async function currentUser(token: string, verifiedOnly = false) {
+  if (!token) return null;
+  const [user] = await sessionQuery(token, verifiedOnly);
   return user ?? null;
 }
 export async function endSession(token: string) {

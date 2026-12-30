@@ -28,7 +28,7 @@ export async function access(data: FormData) {
       (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") + "error=" + error,
     );
   }
-  const { token, verificationRequired } = await response.json();
+  const { token, verificationRequired, role } = await response.json();
   if (verificationRequired) redirect("/account?purpose=verify");
   (await cookies()).set(session, prefix + token, {
     httpOnly: true,
@@ -37,6 +37,9 @@ export async function access(data: FormData) {
     path: "/",
     maxAge: 604800,
   });
+  if (role === "super_admin") redirect("/platform");
+  if (role === "resident") redirect("/portal");
+  if (role === "accountant") redirect("/dues");
   redirect("/");
 }
 export async function logout() {

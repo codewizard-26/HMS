@@ -22,6 +22,7 @@ export const organizations = pgTable("organizations", {
   id: id(),
   name: text("name").notNull(),
   createdAt: created(),
+  suspendedAt: time("suspended_at"),
   isDemo: boolean("is_demo").notNull().default(false),
 });
 const org = () =>

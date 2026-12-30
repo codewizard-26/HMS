@@ -1,0 +1,476 @@
+.platform {
+  --line: #dbe4df;
+  --ink: #133b32;
+  --muted: #536d64;
+  min-height: 100svh;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #f4f7f4;
+}
+.platform :is(button, input) {
+  font-size: 14px;
+  padding: 9px 14px;
+  gap: 7px;
+  font-weight: 550;
+}
+.platform :focus-visible {
+  outline: 3px solid #399e80;
+  outline-offset: 2px;
+}
+.platform button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.platform svg {
+  flex: none;
+}
+.platform header {
+  background: #103e34;
+  color: white;
+}
+.pa-wrap {
+  width: min(1200px, 92%);
+  margin: auto;
+}
+.pa-inline,
+.pa-row,
+.pa-admin,
+.pa-tools form,
+.pa-input,
+.pa-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pa-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.platform header .pa-row {
+  min-height: 72px;
+  padding: 12px 0;
+}
+.platform header strong {
+  font-size: 23px;
+  gap: 8px;
+}
+.pa-admin {
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid #588076;
+  color: #d0f5a0;
+  font-weight: 550;
+}
+.pa-email {
+  color: #d7e5de;
+  overflow-wrap: anywhere;
+}
+.platform header button {
+  color: white;
+  border: 1px solid #648c82;
+  background: transparent;
+}
+.platform header button:hover {
+  background: #1a5648;
+}
+.platform main {
+  padding: 34px 0 60px;
+}
+.platform h1 {
+  margin: 0 0 24px;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.platform h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.platform h3,
+.platform nav h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.pa-metrics,
+.pa-directory {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.pa-metrics,
+.platform nav,
+.pa-directory section {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 3px #173f3404;
+  min-width: 0;
+}
+.pa-metrics {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  padding: 22px 0;
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.pa-metrics > div {
+  padding: 0 24px;
+  border-left: 1px solid var(--line);
+}
+.pa-metrics > div:first-child {
+  border: none;
+}
+.pa-metrics svg {
+  float: right;
+  background: #e5f3eb;
+  border-radius: 10px;
+  color: #1b6855;
+  box-sizing: content-box;
+  padding: 9px;
+}
+.pa-metrics b {
+  display: inline-block;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin: 6px 10px 0 0;
+}
+.pa-metrics span,
+.pa-caption,
+.pa-you {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+}
+.pa-directory {
+  grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
+}
+.pa-directory[aria-busy="true"] {
+  opacity: 0.7;
+}
+.platform nav {
+  padding: 20px 16px;
+}
+.platform nav h2 {
+  margin: 0 4px 16px;
+}
+.pa-input {
+  position: relative;
+  gap: 0;
+  color: #668078;
+  min-width: 0;
+}
+.pa-input > svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+.platform .pa-input input {
+  font-weight: 400;
+  padding: 10px 36px;
+  width: 100%;
+  background: #fafcfb;
+  color: var(--ink);
+}
+.platform .pa-input button {
+  position: absolute;
+  right: 3px;
+  color: var(--ink);
+  background: transparent;
+  padding: 9px;
+}
+.platform .pa-input button:hover {
+  background: #dfede5;
+}
+.pa-list {
+  margin-top: 16px;
+  max-height: 54vh;
+  overflow: auto;
+  padding: 3px;
+}
+.platform .pa-org {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 36px 1fr 16px;
+  gap: 10px;
+  text-align: left;
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: white;
+}
+.platform .pa-org:hover,
+.platform .pa-plain:hover {
+  background: #f2f6f4;
+}
+.platform .pa-org[aria-current] {
+  background: #e4f2e8;
+  box-shadow: inset 0 0 0 1px #b2d8bf;
+}
+.pa-caption {
+  display: block;
+  margin-top: 3px;
+}
+.pa-monogram {
+  display: grid;
+  place-items: center;
+  background: #155947;
+  color: #dcf5bc;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.pa-head,
+.pa-tools,
+.pa-pages {
+  padding: 22px 24px;
+}
+.pa-head {
+  border-bottom: 1px solid var(--line);
+}
+.pa-head .pa-inline {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pa-head p {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.platform .pa-secondary,
+.platform .pa-danger-outline {
+  color: #185642;
+  border: 1px solid #c8d9d1;
+  background: white;
+}
+.platform .pa-secondary:hover {
+  background: #e9f5ee;
+}
+.pa-tools {
+  padding-block: 16px;
+}
+.pa-tools form {
+  min-width: 0;
+}
+.pa-member,
+.pa-labels {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.2fr) minmax(0, 1.45fr) minmax(96px, 1fr)
+    84px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid #e7ede9;
+}
+.pa-labels {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 650;
+  background: #f6f9f7;
+  padding-block: 10px;
+}
+.pa-address {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.pa-role {
+  color: var(--muted);
+}
+.pa-status {
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  color: #166046;
+  background: #e4f5e8;
+  border-radius: 30px;
+  width: fit-content;
+  padding: 4px 10px;
+}
+.pa-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: #269765;
+}
+.pa-status.off {
+  color: #903e17;
+  background: #fff0df;
+}
+.pa-status.off::before {
+  background: #b5551c;
+}
+.pa-you {
+  justify-self: center;
+  padding: 7px;
+}
+.platform .pa-member button {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.pa-empty {
+  padding: 24px;
+}
+.pa-notice {
+  padding: 12px 18px;
+  background: #def4e8;
+  color: #14503f;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+.platform dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  width: min(440px, 94%);
+  color: inherit;
+  box-shadow: 0 18px 80px #0d271f30;
+}
+.platform dialog::backdrop {
+  background: #09292080;
+}
+.platform fieldset {
+  border: 0;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.platform .pa-target {
+  margin: 8px 0 18px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.platform .pa-plain {
+  background: transparent;
+  color: var(--ink);
+  padding: 9px;
+}
+.platform .pa-danger-outline {
+  border-color: #e6beba;
+  color: #a43128;
+}
+.platform .pa-danger-outline:hover {
+  background: #fff3f3;
+}
+.platform .pa-danger {
+  background: #9f3229;
+}
+.platform .pa-danger:hover {
+  background: #822219;
+}
+@media (max-width: 1000px) {
+  .pa-directory {
+    grid-template-columns: 1fr;
+  }
+  .platform nav {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .platform nav h2 {
+    margin: 0;
+  }
+  .pa-list {
+    grid-column: 1/-1;
+    max-height: 190px;
+    margin: 0;
+  }
+  .pa-metrics > div {
+    padding: 0 14px;
+  }
+  .pa-metrics svg {
+    padding: 4px;
+  }
+}
+@media (max-width: 720px) {
+  .pa-email {
+    display: none;
+  }
+  .pa-admin {
+    font-size: 12px;
+    padding-left: 10px;
+  }
+  .platform header strong {
+    font-size: 20px;
+  }
+  .platform header button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .platform main {
+    padding-top: 22px;
+  }
+  .pa-metrics {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+    row-gap: 16px;
+    margin-bottom: 18px;
+    padding-block: 14px;
+    font-size: 13px;
+  }
+  .pa-metrics > div:nth-child(odd) {
+    border: 0;
+  }
+  .pa-metrics b {
+    font-size: 24px;
+  }
+  .pa-metrics svg,
+  .pa-labels {
+    display: none;
+  }
+  .pa-metrics span {
+    font-size: 12px;
+  }
+  .platform nav {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .pa-head,
+  .pa-tools,
+  .pa-member {
+    padding: 16px;
+  }
+  .pa-tools form,
+  .pa-input {
+    width: 100%;
+  }
+  .pa-directory {
+    gap: 16px;
+  }
+  .pa-member {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+  .pa-member .pa-status {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .pa-member button,
+  .pa-you {
+    grid-area: 2/2;
+    justify-self: end;
+  }
+  .pa-role {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .pa-admin svg,
+  .platform header button svg {
+    display: none;
+  }
+  .pa-inline {
+    gap: 6px;
+  }
+}

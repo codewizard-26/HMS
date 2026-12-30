@@ -19,7 +19,7 @@ export async function login(req: FastifyRequest, res: FastifyReply) {
   if (!user) return res.code(401).send({ error: "login" });
   if (req.server.mailer && !user.verified)
     return { verificationRequired: true };
-  return { token: await startSession(user.id) };
+  return { token: await startSession(user.id), role: user.role };
 }
 export async function logout(req: FastifyRequest) {
   await endSession(token(req));

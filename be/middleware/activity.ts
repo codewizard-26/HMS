@@ -18,7 +18,6 @@ const actions: Record<string, string> = {
   "staff/cancel": "Invitation cancelled",
   "staff/access": "Member access changed",
   subscription: "Subscription preferences changed",
-  attendance: "Attendance marked",
   leave: "Leave requested",
   "leave/review": "Leave reviewed",
   visitors: "Visit requested",
@@ -47,13 +46,19 @@ export function trackActivity(api: FastifyInstance) {
                 body.stayId,
             );
           const path = route.url.replace(/^\/api\//, "");
+          const change =
+            path === "platform/manage"
+              ? (result as { organizationId: string; action: string })
+              : null;
           await db()
             .insert(activity)
             .values({
-              organizationId: user.org,
+              organizationId: change?.organizationId ?? user.org,
               actor: user.email,
               role: user.role,
-              action: actions[path] ?? path,
+              action: change
+                ? "Platform " + change.action
+                : (actions[path] ?? path),
               subject: subject.data ?? null,
             });
         }
