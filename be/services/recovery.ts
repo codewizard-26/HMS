@@ -10,7 +10,9 @@ export async function issueCode(email: string, purpose: Purpose, send: Mailer) {
   const result = await db().execute(sql`
  INSERT INTO account_codes(account_id,purpose,code_hash)
  SELECT a.id,${purpose},${digest(code)} FROM accounts a
- WHERE a.email=${email} AND a.enabled AND (a.stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=a.stay_id AND departed IS NULL))
+ WHERE a.email=${email} AND a.enabled AND a.role <> 'super_admin'
+ AND EXISTS (SELECT 1 FROM organizations WHERE id=a.organization_id AND NOT is_demo)
+ AND (a.stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=a.stay_id AND departed IS NULL))
  AND (${purpose}='reset' OR a.verified_at IS NULL)
  ON CONFLICT(account_id,purpose) DO UPDATE
  SET code_hash=excluded.code_hash,issued_at=now(),expires_at=excluded.expires_at
@@ -26,7 +28,9 @@ export async function confirm(input: Confirmation) {
   const { rows } = await db().execute(sql`
  WITH used AS (
  DELETE FROM account_codes c USING accounts a
- WHERE c.account_id=a.id AND a.email=${input.email} AND a.enabled AND c.purpose=${input.purpose}
+ WHERE c.account_id=a.id AND a.email=${input.email} AND a.enabled AND a.role <> 'super_admin'
+ AND EXISTS (SELECT 1 FROM organizations WHERE id=a.organization_id AND NOT is_demo)
+ AND c.purpose=${input.purpose}
  AND c.code_hash=${digest(input.code)} AND c.expires_at>now() RETURNING c.account_id
  ), changed AS (
  UPDATE accounts a SET verified_at=COALESCE(verified_at,now()),password_hash=COALESCE(${password},password_hash)

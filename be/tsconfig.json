@@ -1,1 +1,17 @@
-{"compilerOptions":{"module":"NodeNext","target":"ES2022","strict":true,"outDir":"dist","skipLibCheck":true},"include":["*.ts","lib/**/*.ts","tests/**/*.ts"]}
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "target": "ES2022",
+    "strict": true,
+    "outDir": "dist",
+    "skipLibCheck": true,
+    "noEmitOnError": true
+  },
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
+}

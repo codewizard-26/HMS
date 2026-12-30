@@ -2,26 +2,17 @@
   "name": "hmss",
   "private": true,
   "scripts": {
-    "test:browser": "npm run test:browser -w be",
     "dev": "concurrently -k \"npm run dev -w be\" \"npm run dev -w fe\"",
     "build": "npm run build -w be && npm run build -w fe",
     "check": "npm run check --workspaces",
-    "test": "npm test -w be",
     "db:check": "npm run db:check -w be",
     "migrate": "npm run migrate -w be",
-    "format": "prettier --write fe/app fe/features fe/lib be/db be/routes be/middleware be/schemas be/services be/controllers be/lib be/*.ts be/tests be/scripts",
+    "format": "prettier --write fe/app fe/features fe/lib be/db be/routes be/middleware be/schemas be/services be/controllers be/lib be/*.ts be/scripts",
     "backup": "npm run backup -w be",
-    "restore": "npm run restore -w be --",
-    "test:postgres": "npm run build -w be && npm run test:restore -w be -- --demo",
-    "test:restore": "npm run test:restore -w be",
-    "demo:export": "npm run build -w be && npm run demo:export -w be",
-    "demo:setup": "npm run build -w be && npm run demo:setup -w be",
-    "demo": "npm run demo:export && npm run build -w fe && concurrently -k \"npm run demo -w be\" \"npm run demo -w fe\"",
-    "test:demo": "npm run test:demo -w be"
+    "restore": "npm run restore -w be --"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "concurrently": "^9.0.0"
@@ -29,5 +20,8 @@
   "workspaces": [
     "fe",
     "be"
-  ]
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  }
 }

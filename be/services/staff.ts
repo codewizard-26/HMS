@@ -65,7 +65,9 @@ export async function redeem(email: string, code: string, password: string) {
   const hash = await hashPassword(password);
   const result = await db().execute<{ id: string }>(sql`
  WITH claimed AS (
- DELETE FROM staff_invites WHERE email=${email} AND token_hash=${digest(code)} AND expires_at>now() AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=staff_invites.stay_id AND departed IS NULL))
+ DELETE FROM staff_invites WHERE email=${email} AND token_hash=${digest(code)} AND expires_at>now()
+ AND EXISTS(SELECT 1 FROM organizations WHERE id=staff_invites.organization_id AND NOT is_demo)
+ AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=staff_invites.stay_id AND departed IS NULL))
  RETURNING organization_id,email,role,stay_id
  )
  INSERT INTO accounts(organization_id,email,role,password_hash,stay_id)

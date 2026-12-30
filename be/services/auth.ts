@@ -37,6 +37,7 @@ export async function authenticate(email: string, password: string) {
       verifiedAt: accounts.verifiedAt,
     })
     .from(accounts)
+    .innerJoin(organizations, eq(organizations.id, accounts.organizationId))
     .where(and(eq(accounts.email, email), activeAccount()));
   const [salt, hash] = user?.passwordHash.split(":") ?? ["missing", ""];
   const key = (await derive(password, salt, 64)) as Buffer;

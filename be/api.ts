@@ -1,6 +1,5 @@
 import { databaseCode, databaseFailure } from "./lib/db-errors.js";
 import { healthRoutes } from "./routes/health.js";
-import { platformRoutes } from "./routes/platform.js";
 import type { Mailer } from "./lib/mail.js";
 import { recoveryRoutes } from "./routes/recovery.js";
 import { trackActivity } from "./middleware/activity.js";
@@ -58,6 +57,5 @@ export function buildApi(mailer: Mailer | null = null) {
   api.register(subscriptionRoutes, { prefix: "/api" });
   api.register(reportsRoutes, { prefix: "/api" });
   api.register(recoveryRoutes, { prefix: "/api" });
-  api.register(platformRoutes, { prefix: "/api" });
   return api;
 }

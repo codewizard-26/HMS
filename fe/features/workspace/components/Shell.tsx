@@ -15,12 +15,6 @@ import {
 import { logout } from "../../auth/actions";
 import "../workspace.css";
 const pages = [
-  {
-    href: "/platform",
-    title: "Platform",
-    icon: LayoutGrid,
-    roles: ["super_admin"],
-  },
   { href: "/reports", title: "Reports", icon: ChartColumn, roles: ["owner"] },
   {
     href: "/",

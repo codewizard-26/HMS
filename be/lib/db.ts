@@ -1,14 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Pool } from "pg";
-import { drizzle, type NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
-import type { PgDatabase } from "drizzle-orm/pg-core";
-import type { PgliteQueryResultHKT, PgliteDatabase } from "drizzle-orm/pglite";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "../db/schema.js";
 
-type Database = PgDatabase<
-  NodePgQueryResultHKT | PgliteQueryResultHKT,
-  typeof schema
->;
+type Database = NodePgDatabase<typeof schema>;
 const context = new AsyncLocalStorage<Database>();
 let instance: Pool | undefined;
 let database: Database | undefined;
@@ -31,10 +26,6 @@ function connect() {
 }
 export function db(): Database {
   return context.getStore() ?? (database ??= connect());
-}
-export function useLocalDatabase(local: PgliteDatabase<typeof schema>) {
-  if (database) throw Error("Database already initialized");
-  database = local;
 }
 export async function closeDatabase() {
   await instance?.end();

@@ -22,10 +22,4 @@ export const requireOwner = allow("owner");
 export const operations = allow("owner", "warden");
 export const staffOnly = allow("owner", "warden", "accountant");
 
-export const signedIn = allow(
-  "super_admin",
-  "owner",
-  "warden",
-  "accountant",
-  "resident",
-);
+export const signedIn = allow("owner", "warden", "accountant", "resident");

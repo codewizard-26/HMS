@@ -1,5 +1,5 @@
-import { notFound, redirect } from "next/navigation";
-import { currentUser } from "../../../features/auth/session";
+import { notFound } from "next/navigation";
+import { requireRole } from "../../../features/auth/session";
 import { listDues, indiaDate, money } from "../../../features/dues/data";
 import { PrintButton } from "../../../features/dues/components/PrintButton";
 import "../../../features/workspace/workspace.css";
@@ -8,14 +8,7 @@ export default async function Receipt({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = await currentUser();
-  if (
-    !user ||
-    user.role === "super_admin" ||
-    user.role === "resident" ||
-    user.role === "warden"
-  )
-    redirect("/");
+  const user = await requireRole("owner", "accountant");
   const { id } = await params;
   const due = (await listDues()).find((d) =>
     d.receipts.some((r) => r.id === id),

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-export type Role =
-  "owner" | "warden" | "accountant" | "resident" | "super_admin";
+export type Role = "owner" | "warden" | "accountant" | "resident";
 import { cookies } from "next/headers";
 import { request, session } from "../../lib/api";
 export async function currentUser() {

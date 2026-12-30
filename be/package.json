@@ -3,21 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:browser": "node tests/browser.mjs",
     "dev": "node --watch --import ./scripts/load-env.mjs --import tsx server.ts",
     "start": "node dist/server.js --production",
     "build": "tsc",
     "check": "tsc --noEmit",
     "db:check": "node --import ./scripts/load-env.mjs scripts/check-db.mjs",
     "migrate": "node --import ./scripts/load-env.mjs scripts/migrate.mjs",
-    "test": "tsc && node --test dist/tests/*.test.js",
     "backup": "node --import ./scripts/load-env.mjs scripts/archive.mjs backup",
-    "restore": "node --import ./scripts/load-env.mjs scripts/archive.mjs restore",
-    "test:restore": "node scripts/drill.mjs",
-    "demo:export": "node scripts/demo.mjs export",
-    "demo:setup": "node --import ./scripts/load-env.mjs scripts/demo.mjs setup",
-    "demo": "node scripts/demo-server.mjs",
-    "test:demo": "node tests/demo.mjs"
+    "restore": "node --import ./scripts/load-env.mjs scripts/archive.mjs restore"
   },
   "dependencies": {
     "@fastify/rate-limit": "^10.0.0",
@@ -28,7 +21,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.16"

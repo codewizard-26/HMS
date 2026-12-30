@@ -6,28 +6,19 @@ One npm workspace with a Next.js frontend in `fe/` and a private Fastify API in 
 
 Use Node 22.20+ and npm. From the repository root run `npm ci`, copy `.env.example` to `.env.local`, and replace both URLs with credentials for your Neon development branch. Run `npm run migrate`, then `npm run dev`. Open http://localhost:3000 and create a workspace. The API binds to loopback on port 4000. No payment account is required.
 
-Use `npm run check`, `npm test` and `npm run build` before committing. Append new numbered SQL migrations instead of changing applied files. Keep production secrets in the runtime environment.
+Use `npm run check` and `npm run build` before committing. Append new numbered SQL migrations instead of changing applied files. Keep production secrets in the runtime environment.
 
 ## Database development and diagnostics
 
-The Drizzle table mappings live in `be/db/schema.ts`. The numbered SQL files in `be/migrations/` own the schema, triggers and constraints. For schema changes, append a migration and update the mapping together. The migration runner checks the stored digest of each applied file. The backend tests compare the Drizzle columns, types and nullability against a freshly migrated database.
+The Drizzle table mappings live in `be/db/schema.ts`. The numbered SQL files in `be/migrations/` own the schema, triggers and constraints. For schema changes, append a migration and update the mapping together. The migration runner checks the stored digest of each applied file.
 
 Use Drizzle's query builder for normal reads and writes. Use its parameterized SQL templates for PostgreSQL-specific operations such as atomic bed selection and multi-step CTEs. Authenticated writes and activity records share a transaction.
 
 - Run `npm run db:check` to check the API and direct migration connections in read-only transactions. The command checks migration history without printing credentials. If either reports ENOTFOUND, verify the hostname in Neon Connect for the intended branch and check DNS on the machine running the API. A lookup failure occurs before authentication or migrations.
 - Open `http://127.0.0.1:4000/health/live` to check the server process. The `/health/ready` endpoint also probes the database. Keep port 3000 free for Next.js.
-- Run `npm run test:postgres` with PostgreSQL tools on PATH or set PG_BIN to the PostgreSQL bin directory. This starts a temporary loopback cluster, exercises migrations, demo setup, duplicate registration, competing check-ins and backup/restore, then removes the cluster. It also writes local demo artifacts.
-- With the development frontend running, use `npm run test:hydration -w fe` to check auth forms in Chrome with and without extension-style attributes.
+- The backend development server and database commands read shell variables first, then root `.env.local`, then `be/.env`. Supply production API secrets through the process environment.
 
-## Demo accounts and Neon setup
-
-Run `npm run demo` to start a disposable preview at http://127.0.0.1:4310. It uses local PGlite and resets on restart. Open `DEMO.local.md` in the repository root for the five generated email IDs and passwords. Use **Sign in** and switch accounts by signing out. The demo includes Maple Grove Hostels, one property, four rooms, one active stay, sample dues, a receipt, attendance, leave, a visit, a menu and a ticket.
-
-On a dedicated development branch, run `npm run demo:setup` to apply all migrations and load the same demo into Neon. Existing shell variables take precedence, followed by root `.env.local` and then `be/.env`. The migration runner can derive a direct Neon URL from a pooled URL when DATABASE_URL_UNPOOLED is absent. If DNS or PostgreSQL access is blocked, run `npm run demo:export`, open the intended branch and database in Neon SQL Editor and run all of `.neon-demo/setup.sql`. Refresh the public schema. The generated SQL contains password hashes. Keep both generated files private. Reruns preserve existing accounts and do not reset passwords.
-
-The demo super admin has a read-only organization overview, restricted to the marked demo organization. This role cannot be issued by invitation. Use `npm run test:demo` with Chrome while the local preview is running. Use `npm run migrate` alone for real environments.
-
-## Delivery phases
+## Features
 
 1. Organization owner signup, sign-in and revocable sessions.
 2. Property inventory, room capacity and occupancy.
@@ -39,11 +30,11 @@ The demo super admin has a read-only organization overview, restricted to the ma
 
 See [deployment and recovery](DEPLOYMENT.md) for SMTP, health checks, tenant access, backups and release steps.
 
-## Structure and checks
+## Structure
 
 In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
 
-Core workflows, subscription previews, owner reports, activity logs, account recovery and deployment tooling are available. Run `npm run test:browser` after a build with Chrome installed. Tests use temporary PGlite databases and do not access Neon. Stay dates use India time.
+Stay dates use India time.
 
 ## Resident dues
 
