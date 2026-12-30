@@ -1,3 +1,4 @@
+import { runtimeUrl } from "../lib/postgres.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import pg from "pg";
@@ -14,11 +15,12 @@ for (const file of (await readdir("migrations"))
   expected.set(file, createHash("sha256").update(sql).digest("hex"));
 }
 const advice = {
-  ENOTFOUND: "Host not found. Check the Neon branch URL and DNS.",
+  ENOTFOUND: "Host not found. Check the database host and DNS.",
   EAI_AGAIN: "DNS lookup failed. Check the network and retry.",
   ECONNREFUSED: "Connection refused. Check the host and port.",
   ETIMEDOUT: "Connection timed out. Check network access.",
-  "28P01": "Check the database username and password.",
+  "28P01": "PostgreSQL rejected the username or database password.",
+  SELF_SIGNED_CERT_IN_CHAIN: "Check the database CA certificate.",
   "3D000": "Check the database name.",
   "42P01":
     "Missing migration history or app tables. Check the branch before running npm run migrate.",
@@ -28,11 +30,8 @@ const advice = {
 async function check(label, connectionString) {
   let client;
   try {
-    const url = new URL(connectionString());
-    if (url.hostname.endsWith(".neon.tech"))
-      url.searchParams.set("sslmode", "verify-full");
     client = new pg.Client({
-      connectionString: url.href,
+      connectionString: connectionString(),
       connectionTimeoutMillis: 8000,
       statement_timeout: 8000,
     });
@@ -75,7 +74,11 @@ async function check(label, connectionString) {
     await client?.end();
   }
 }
-await Promise.all([
-  check("API", () => process.env.DATABASE_URL),
-  check("Migrations", directUrl),
-]);
+const api = runtimeUrl().href;
+const migration = directUrl();
+if (api === migration) await check("API and migrations", () => api);
+else
+  await Promise.all([
+    check("API", () => api),
+    check("Migrations", () => migration),
+  ]);

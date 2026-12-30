@@ -1,14 +1,19 @@
+import { directUrl } from "./direct.mjs";
+import { postgresUrl } from "../lib/postgres.mjs";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, renameSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import pg from "pg";
 
 const action = process.argv[2];
 const target = process.env.RESTORE_DATABASE_URL;
-const source = process.env.DATABASE_URL_UNPOOLED;
+const source =
+  process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
+    ? directUrl()
+    : undefined;
 function connection(url) {
   if (!url) throw Error("Missing direct PostgreSQL URL");
-  const db = new URL(url);
+  const db = postgresUrl(url);
   if (
     !["postgres:", "postgresql:"].includes(db.protocol) ||
     !db.pathname.slice(1) ||
@@ -25,7 +30,14 @@ function connection(url) {
     PGUSER: decodeURIComponent(db.username),
     PGPASSWORD: decodeURIComponent(db.password),
     PGSSLMODE: local ? "disable" : "verify-full",
-    ...(!local ? { PGSSLROOTCERT: process.env.PGSSLROOTCERT || "system" } : {}),
+    ...(!local
+      ? {
+          PGSSLROOTCERT:
+            db.searchParams.get("sslrootcert") ||
+            process.env.PGSSLROOTCERT ||
+            "system",
+        }
+      : {}),
     PGCONNECT_TIMEOUT: "10",
   };
 }
@@ -49,7 +61,15 @@ async function assertEmpty(env) {
     database: env.PGDATABASE,
     user: env.PGUSER,
     password: env.PGPASSWORD,
-    ssl: env.PGSSLMODE === "disable" ? false : { rejectUnauthorized: true },
+    ssl:
+      env.PGSSLMODE === "disable"
+        ? false
+        : {
+            rejectUnauthorized: true,
+            ...(env.PGSSLROOTCERT !== "system"
+              ? { ca: readFileSync(env.PGSSLROOTCERT) }
+              : {}),
+          },
     connectionTimeoutMillis: 10000,
   });
   await client.connect();

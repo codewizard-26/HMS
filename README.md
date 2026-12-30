@@ -1,10 +1,10 @@
 # Haven • Hostel management
 
-One npm workspace with a Next.js frontend in `fe/` and a private Fastify API in `be/`. The backend uses Drizzle ORM with the node-postgres driver for Neon PostgreSQL. Database credentials stay in the backend.
+One npm workspace with a Next.js frontend in `fe/` and a private Fastify API in `be/`. The backend uses Drizzle ORM with the node-postgres driver for PostgreSQL on Supabase. Database credentials stay in the backend.
 
 ## Local setup
 
-Use Node 22.20+ and npm. From the repository root run `npm ci`, copy `.env.example` to `.env.local`, and replace both URLs with credentials for your Neon development branch. Run `npm run migrate`, then `npm run dev`. Open http://localhost:3000 and create a workspace. The API binds to loopback on port 4000. No payment account is required.
+Use Node 22.20+ and npm. From the repository root run `npm ci`, copy `.env.example` to `.env.local`, and set the Supabase Drizzle or direct URI and database password. Use the Postgres password from Database Settings. The API uses the bundled Supabase CA to verify both pooled and direct connections. Run `npm run migrate`, then `npm run dev`. Open http://localhost:3000 and create a workspace. The API binds to loopback on port 4000. No payment account is required.
 
 Use `npm run check` and `npm run build` before committing. Append new numbered SQL migrations instead of changing applied files. Keep production secrets in the runtime environment.
 
@@ -14,7 +14,7 @@ The Drizzle table mappings live in `be/db/schema.ts`. The numbered SQL files in 
 
 Use Drizzle's query builder for normal reads and writes. Use its parameterized SQL templates for PostgreSQL-specific operations such as atomic bed selection and multi-step CTEs. Authenticated writes and activity records share a transaction.
 
-- Run `npm run db:check` to check the API and direct migration connections in read-only transactions. The command checks migration history without printing credentials. If either reports ENOTFOUND, verify the hostname in Neon Connect for the intended branch and check DNS on the machine running the API. A lookup failure occurs before authentication or migrations.
+- Run `npm run db:check` to check the API and direct migration connections in read-only transactions. The command checks migration history without printing credentials. If either reports ENOTFOUND, verify the hostname in the provider dashboard for the intended project and check DNS on the machine running the API. A lookup failure occurs before authentication or migrations.
 - Open `http://127.0.0.1:4000/health/live` to check the server process. The `/health/ready` endpoint also probes the database. Keep port 3000 free for Next.js.
 - The backend development server and database commands read shell variables first, then root `.env.local`, then `be/.env`. Supply production API secrets through the process environment.
 

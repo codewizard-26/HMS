@@ -2,6 +2,7 @@
   "name": "be",
   "private": true,
   "type": "module",
+  "imports": { "#supabase-ca": "./supabase-ca.crt" },
   "scripts": {
     "dev": "node --watch --import ./scripts/load-env.mjs --import tsx server.ts",
     "start": "node dist/server.js --production",

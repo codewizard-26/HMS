@@ -3,15 +3,11 @@
     "module": "NodeNext",
     "target": "ES2022",
     "strict": true,
+    "allowJs": true,
     "outDir": "dist",
     "skipLibCheck": true,
     "noEmitOnError": true
   },
-  "include": [
-    "**/*.ts"
-  ],
-  "exclude": [
-    "dist",
-    "node_modules"
-  ]
+  "include": ["**/*.ts", "lib/postgres.mjs"],
+  "exclude": ["dist", "node_modules"]
 }

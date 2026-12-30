@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { runtimeUrl } from "./postgres.mjs";
 import { Pool } from "pg";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "../db/schema.js";
@@ -9,13 +10,8 @@ let instance: Pool | undefined;
 let database: Database | undefined;
 
 function connect() {
-  const value = process.env.DATABASE_URL;
-  if (!value) throw Error("Missing DATABASE_URL");
-  const url = new URL(value);
-  if (url.hostname.endsWith(".neon.tech"))
-    url.searchParams.set("sslmode", "verify-full");
   instance = new Pool({
-    connectionString: url.href,
+    connectionString: runtimeUrl().href,
     max: 5,
     connectionTimeoutMillis: 8000,
     idleTimeoutMillis: 30000,

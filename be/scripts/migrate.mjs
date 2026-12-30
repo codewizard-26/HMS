@@ -1,3 +1,4 @@
+import { supabaseProject } from "../lib/postgres.mjs";
 import pg from "pg";
 import { readdir, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -12,6 +13,7 @@ const client = new pg.Client({
 await client.connect();
 try {
   await client.query("BEGIN");
+  await client.query("SET LOCAL search_path TO public");
   await client.query("SELECT pg_advisory_xact_lock(482019)");
   await client.query(
     "CREATE TABLE IF NOT EXISTS hmss_migrations (name text primary key, digest text not null)",
@@ -39,6 +41,11 @@ try {
       digest,
     ]);
     console.log("Applied", name);
+  }
+  if (supabaseProject(new URL(url))) {
+    // Secure the application tables before the same transaction makes them visible.
+    const permissions = new URL("./supabase-access.sql", import.meta.url);
+    await client.query(await readFile(permissions, "utf8"));
   }
   await client.query("COMMIT");
 } catch (error) {
