@@ -1,30 +1,40 @@
-import { and, eq, isNull, count } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../lib/db.js";
-import { properties, rooms, stays } from "../db/schema.js";
+import { properties, rooms } from "../db/schema.js";
 import type { RoomInput } from "../schemas/inventory.js";
+import { sessionQuery } from "./auth.js";
+
+// Both reads use the same room counts. Only operations staff can see inventory.
+const inventoryQuery = sql`
+ locations AS (
+ SELECT p.id,p.name FROM viewer v JOIN properties p ON p.organization_id=v.org
+ ), units AS (
+ SELECT r.id,r.number,r.capacity,p.name AS property,count(s.id) AS occupied
+ FROM locations p JOIN rooms r ON r.property_id=p.id
+ LEFT JOIN stays s ON s.room_id=r.id AND s.departed IS NULL GROUP BY r.id,p.name
+ )`;
+const inventoryFields = sql`
+ coalesce((SELECT json_agg(p ORDER BY p.name) FROM locations p),'[]') AS properties,
+ coalesce((SELECT json_agg(u ORDER BY u.property,u.number) FROM units u),'[]') AS rooms`;
+
+export async function workspace(token: string, verified: boolean) {
+  const { rows } = await db().execute(sql`
+ WITH authorized AS (${sessionQuery(token, verified)}),viewer AS (SELECT org FROM authorized WHERE role IN ('owner','warden')), ${inventoryQuery},
+ residents AS (
+ SELECT s.id,s.room_id AS "roomId",s.bed,s.resident,s.arrived,s.departed,u.number,u.property
+ FROM units u JOIN stays s ON s.room_id=u.id
+ )
+ SELECT v.name,v.role, ${inventoryFields},
+ coalesce((SELECT json_agg(s ORDER BY s.arrived DESC) FROM residents s),'[]') AS stays
+ FROM authorized v`);
+  return rows[0];
+}
 
 export async function inventory(org: string) {
-  const filter = eq(properties.organizationId, org);
-  const locations = await db()
-    .select({ id: properties.id, name: properties.name })
-    .from(properties)
-    .where(filter)
-    .orderBy(properties.name);
-  const units = await db()
-    .select({
-      id: rooms.id,
-      number: rooms.number,
-      capacity: rooms.capacity,
-      property: properties.name,
-      occupied: count(stays.id),
-    })
-    .from(rooms)
-    .innerJoin(properties, eq(rooms.propertyId, properties.id))
-    .leftJoin(stays, and(eq(stays.roomId, rooms.id), isNull(stays.departed)))
-    .where(filter)
-    .groupBy(rooms.id, properties.name)
-    .orderBy(properties.name, rooms.number);
-  return { properties: locations, rooms: units };
+  const { rows } = await db().execute(sql`
+ WITH viewer AS (SELECT ${org}::uuid AS org), ${inventoryQuery}
+ SELECT ${inventoryFields}`);
+  return rows[0];
 }
 export async function addProperty(org: string, name: string) {
   const [row] = await db()

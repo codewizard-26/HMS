@@ -12,9 +12,12 @@ let database: Database | undefined;
 function connect() {
   instance = new Pool({
     connectionString: runtimeUrl().href,
+    min: 1,
     max: 5,
     connectionTimeoutMillis: 8000,
-    idleTimeoutMillis: 30000,
+    // Reuse TLS connections across normal pauses between dashboard requests.
+    idleTimeoutMillis: 120000,
+    keepAlive: true,
     statement_timeout: 12000,
   });
   instance.on("error", () => console.error("Idle database connection failed"));

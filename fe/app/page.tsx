@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Access } from "../features/auth/components/Access";
 import { Workspace } from "../features/workspace/components/Workspace";
-import { currentUser } from "../features/auth/session";
+import { home } from "../features/workspace/data";
 export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
@@ -10,12 +10,12 @@ export default async function Home({
 }) {
   const params = await searchParams;
   const signup = params.signup === "1";
-  const user = await currentUser();
+  const user = await home();
   if (user?.role === "super_admin") redirect("/platform");
   if (user?.role === "resident") redirect("/portal");
   if (user?.role === "accountant") redirect("/dues");
   return user ? (
-    <Workspace role={user.role} error={params.error} name={user.name} />
+    <Workspace data={user} error={params.error} />
   ) : (
     <Access
       done={params.done}

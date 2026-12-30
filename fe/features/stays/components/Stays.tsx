@@ -1,4 +1,4 @@
-import { listStays } from "../data";
+import type { Stay } from "../data";
 import { checkIn, checkOut } from "../actions";
 import type { Room } from "../../inventory/data";
 const date = (value: string) =>
@@ -6,8 +6,7 @@ const date = (value: string) =>
     dateStyle: "medium",
     timeZone: "Asia/Kolkata",
   });
-export async function Stays({ rooms }: { rooms: Room[] }) {
-  const stays = await listStays();
+export function Stays({ rooms, stays }: { rooms: Room[]; stays: Stay[] }) {
   const available = rooms.filter((r) => r.occupied < r.capacity);
   const active = stays.filter((s) => !s.departed);
   const history = stays.filter((s) => s.departed);

@@ -1,19 +1,12 @@
+import type { Overview } from "../data";
 import { Stays } from "../../stays/components/Stays";
 import { Shell } from "./Shell";
-import { inventory } from "../../inventory/data";
+
 import { InventoryForms } from "../../inventory/components/InventoryForms";
 import { RoomList } from "../../inventory/components/RoomList";
 
-export async function Workspace({
-  role,
-  name,
-  error,
-}: {
-  role: "owner" | "warden";
-  name: string;
-  error?: string;
-}) {
-  const { properties, rooms } = await inventory();
+export function Workspace({ data, error }: { data: Overview; error?: string }) {
+  const { role, name, properties, rooms, stays } = data;
   const beds = rooms.reduce((n, r) => n + r.capacity, 0);
   return (
     <Shell role={role} path="/" name={name}>
@@ -40,7 +33,7 @@ export async function Workspace({
       <div className={role === "owner" ? "columns" : undefined}>
         <div>
           <RoomList rooms={rooms} />
-          {rooms.length > 0 && <Stays rooms={rooms} />}
+          {rooms.length > 0 && <Stays stays={stays} rooms={rooms} />}
         </div>
         {role === "owner" && <InventoryForms properties={properties} />}
       </div>

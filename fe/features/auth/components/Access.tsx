@@ -1,4 +1,5 @@
-import { Building2, ArrowRight } from "lucide-react";
+import { AccessButton } from "./AccessButton";
+import { Building2 } from "lucide-react";
 import { access } from "../actions";
 export function Access({
   done,
@@ -124,10 +125,14 @@ export function Access({
             />
             {(join || signup) && "Use at least 12 characters."}
           </label>
-          <button suppressHydrationWarning>
-            {join ? "Join workspace" : signup ? "Create workspace" : "Sign in"}
-            <ArrowRight size={18} />
-          </button>
+          <AccessButton
+            label={
+              join ? "Join workspace" : signup ? "Create workspace" : "Sign in"
+            }
+            busy={
+              join ? "Joining…" : signup ? "Creating workspace…" : "Signing in…"
+            }
+          />
           <a href={join || signup ? "/" : "/?signup=1"}>
             {join || signup
               ? "Already registered? Sign in"

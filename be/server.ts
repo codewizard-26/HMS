@@ -1,6 +1,7 @@
+import { sql } from "drizzle-orm";
 import { smtpMailer } from "./lib/mail.js";
 import { buildApi } from "./api.js";
-import { closeDatabase } from "./lib/db.js";
+import { db, closeDatabase } from "./lib/db.js";
 if (process.argv.includes("--production")) process.env.NODE_ENV = "production";
 if (!process.env.DATABASE_URL)
   throw Error("Set DATABASE_URL before starting the API");
@@ -17,3 +18,8 @@ const address = await api.listen({
   host: "127.0.0.1",
 });
 console.log("API listening at", address);
+
+// Start the first TLS handshake before the initial sign-in, without blocking liveness.
+void db()
+  .execute(sql`select 1`)
+  .catch(() => console.warn("Database warm-up failed. Check /health/ready."));

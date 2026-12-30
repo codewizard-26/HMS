@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChartColumn } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
@@ -92,14 +93,14 @@ export function Shell({
         {pages
           .filter((page) => page.roles.includes(role))
           .map(({ href, title, icon: Icon }) => (
-            <a
+            <Link
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}
             >
               <Icon size={17} />
               {title}
-            </a>
+            </Link>
           ))}
       </nav>
       <h1>{path === "/" ? name : pages.find((p) => p.href === path)?.title}</h1>
