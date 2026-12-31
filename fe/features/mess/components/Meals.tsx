@@ -86,7 +86,11 @@ export async function Meals({ role, error }: { role: Role; error?: string }) {
                 <button>Publish menu</button>
               </form>
             ) : (
-              <section>Add a property before publishing a menu.</section>
+              <section>
+                {role === "owner"
+                  ? "Add a property before publishing a menu."
+                  : "Ask the owner to add a property before publishing a menu."}
+              </section>
             )}
           </aside>
         )}

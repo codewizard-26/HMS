@@ -51,8 +51,8 @@ Owners can issue a one-time code under **Staff**. Share it privately with the in
 | Role | Access |
 | --- | --- |
 | Platform super admin | Search all organizations and accounts, suspend or restore organizations, revoke sessions and manage staff and resident logins |
-| Owner | Manage their own properties, invitations, staff access and hostel operations |
-| Warden | View inventory, manage stays, tickets, attendance, leave, visitors and meals |
+| Owner | Manage properties, access, reports, dues and subscriptions. Review resident requests and cover the front desk when needed |
+| Warden | Manage stays, visitor approvals and the gate register, leave reviews, tickets and meals |
 | Accountant | View current residents and manage dues and receipts, including outstanding balances after checkout |
 | Resident | Own active stay, dues, complaints, attendance, leave, visits and property menu |
 
@@ -61,11 +61,13 @@ The configured platform administrator uses **Platform overview** to select an or
 Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Staff roles apply across all properties in their organization.
 
 
+The owner overview and warden front desk link to pending visits, leave requests, unresolved tickets and the gate register. The gate count includes approved guests expected today and guests still on site. The resident portal links directly to visit, leave, meal and complaint forms.
+
 ## Daily workflows
 
 - Under **Staff**, choose Resident and select the current stay. Use one email per account. Check the email, room and bed before sharing the code. Checkout ends access. Returning residents currently need a new email for a new stay.
 - **Attendance** uses India time. Active residents are present by default. Approved leave marks them absent on every covered date, including both endpoints. Pending and declined requests leave attendance unchanged. Staff review requests of up to 90 days. The recent history uses the same rule for up to 100 entries over the preceding 30 days. Legacy manual records remain in the database.
-- In **Visitors**, residents or staff register visits. Staff approve or decline requests and record entry on the visit date. A visitor already inside can still be signed out after the host checks out.
+- Only residents can **request a visit**. The API links each request to the signed-in resident’s current stay. Owners open **Visitors** on the review list. Wardens open **Visitor desk** on the gate register. Both can approve or decline pending requests and revoke approval before arrival. Approved guests appear at the gate on the visit date. Approved host leave blocks new requests, approval and arrival on the covered dates. Staff can decline a pending request, revoke approval or sign out a guest who arrived before leave was approved. Staff record arrival on that date and can still record exit after checkout. Residents see only their own visits.
 - In **Mess**, staff publish a menu per property, date and meal. Republishing replaces the menu and retains responses. Residents opt in or skip. Staff mark each serving once on the meal date.
 
 ## Subscription preview

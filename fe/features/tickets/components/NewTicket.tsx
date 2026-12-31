@@ -14,13 +14,13 @@ export function NewTicket({
   if (!rooms.length)
     return (
       <section>
-        <h3>New ticket</h3>
-        <a href="/">Add a room first</a>
+        <h3>Log an issue</h3>
+        <a href="/">Check available rooms</a>
       </section>
     );
   return (
     <form action={createTicket}>
-      <h3>New ticket</h3>
+      <h3>Log an issue</h3>
       <label>
         Type
         <select name="kind">

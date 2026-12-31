@@ -1,10 +1,14 @@
 import type { Room } from "../data";
-export function RoomList({ rooms }: { rooms: Room[] }) {
+export function RoomList({ rooms, owner }: { rooms: Room[]; owner: boolean }) {
   return (
     <section>
       <h3>Rooms</h3>
       {rooms.length === 0 ? (
-        <p>Add a property and a room to start managing beds.</p>
+        <p>
+          {owner
+            ? "Add a property and a room to start managing beds."
+            : "The organization owner needs to set up rooms before check-in."}
+        </p>
       ) : (
         rooms.map((room) => (
           <article key={room.id}>

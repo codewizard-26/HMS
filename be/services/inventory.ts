@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../lib/db.js";
-import { properties, rooms } from "../db/schema.js";
+import { properties, rooms, localDay } from "../db/schema.js";
 import type { RoomInput } from "../schemas/inventory.js";
 import { sessionQuery } from "./auth.js";
 
@@ -25,6 +25,15 @@ export async function workspace(token: string, verified: boolean) {
  FROM units u JOIN stays s ON s.room_id=u.id
  )
  SELECT v.name,v.role, ${inventoryFields},
+ (SELECT count(*)::int FROM visits g JOIN residents s ON s.id=g.stay_id
+  WHERE s.departed IS NULL AND g.state='Pending' AND g.expected>=${localDay}) AS "pendingVisits",
+ (SELECT count(*)::int FROM visits g JOIN residents s ON s.id=g.stay_id
+  WHERE g.state='Inside' OR (g.state='Approved' AND g.expected=${localDay} AND s.departed IS NULL)) AS "gateToday",
+ (SELECT count(*)::int FROM leave_requests q JOIN residents s ON s.id=q.stay_id
+  WHERE s.departed IS NULL AND q.decision='Pending') AS "pendingLeave",
+ (SELECT count(*)::int FROM tickets t JOIN units u ON u.id=t.room_id
+  LEFT JOIN ticket_updates h ON h.ticket_id=t.id AND h.version=t.version
+  WHERE h.status IS DISTINCT FROM 'Resolved') AS "openTickets",
  coalesce((SELECT json_agg(s ORDER BY s.arrived DESC) FROM residents s),'[]') AS stays
  FROM authorized v`);
   return rows[0];

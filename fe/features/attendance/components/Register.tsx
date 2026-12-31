@@ -81,8 +81,8 @@ export function Register({
               </article>
             ))}
           </section>
-          <section>
-            <h3>Leave requests</h3>
+          <section id="leave">
+            <h3>{resident ? "My leave requests" : "Leave requests"}</h3>
             {!leave.length && <p>No requests yet.</p>}
             {leave.map((q) => (
               <article key={q.id}>
@@ -93,11 +93,18 @@ export function Register({
                   </p>
                   <p>{q.reason}</p>
                   <b>{q.decision}</b>
+                  {q.decision === "Pending" && q.ends < day && (
+                    <p>Dates passed. Only decline is available.</p>
+                  )}
                 </div>
                 {!resident && q.decision === "Pending" && (
                   <form action={review} className="row">
                     <input type="hidden" name="id" value={q.id} />
-                    <button name="decision" value="Approved">
+                    <button
+                      name="decision"
+                      value="Approved"
+                      disabled={q.ends < day}
+                    >
                       Approve
                     </button>
                     <button name="decision" value="Declined">
@@ -111,7 +118,7 @@ export function Register({
         </div>
         <aside>
           {resident && (
-            <form action={requestLeave}>
+            <form action={requestLeave} id="request-leave">
               <h3>Request leave</h3>
               <label>
                 First day

@@ -1,3 +1,4 @@
+import { WorkQueue } from "./WorkQueue";
 import type { Overview } from "../data";
 import { Stays } from "../../stays/components/Stays";
 import { Shell } from "./Shell";
@@ -23,6 +24,7 @@ export function Workspace({ data, error }: { data: Overview; error?: string }) {
           </div>
         ))}
       </dl>
+      <WorkQueue data={data} />
       {error && (
         <p role="alert">
           {error === "conflict"
@@ -32,7 +34,7 @@ export function Workspace({ data, error }: { data: Overview; error?: string }) {
       )}
       <div className={role === "owner" ? "columns" : undefined}>
         <div>
-          <RoomList rooms={rooms} />
+          <RoomList owner={role === "owner"} rooms={rooms} />
           {rooms.length > 0 && <Stays stays={stays} rooms={rooms} />}
         </div>
         {role === "owner" && <InventoryForms properties={properties} />}

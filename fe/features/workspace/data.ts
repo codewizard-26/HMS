@@ -5,6 +5,10 @@ import type { Stay } from "../stays/data";
 export type Overview = {
   name: string;
   role: "owner" | "warden";
+  pendingVisits: number;
+  gateToday: number;
+  pendingLeave: number;
+  openTickets: number;
   properties: Property[];
   rooms: Room[];
   stays: Stay[];

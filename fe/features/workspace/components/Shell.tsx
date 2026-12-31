@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChartColumn } from "lucide-react";
 import type { Role } from "../../auth/session";
 import {
   Building2,
+  ChartColumn,
   LayoutGrid,
   Users,
   Wrench,
@@ -12,62 +12,76 @@ import {
   ContactRound,
   Utensils,
   Settings2,
+  LogOut,
 } from "lucide-react";
 import { logout } from "../../auth/actions";
 import "../workspace.css";
-const pages = [
-  {
-    href: "/platform",
-    title: "Super admin",
-    icon: Users,
-    roles: ["super_admin"],
-  },
-  { href: "/reports", title: "Reports", icon: ChartColumn, roles: ["owner"] },
-  {
-    href: "/",
-    title: "Overview",
-    roles: ["owner", "warden"],
-    icon: LayoutGrid,
-  },
-  { href: "/portal", title: "My stay", icon: BedDouble, roles: ["resident"] },
-  {
+
+const pages = {
+  overview: { href: "/", title: "Overview", icon: LayoutGrid },
+  reports: { href: "/reports", title: "Reports", icon: ChartColumn },
+  stay: { href: "/portal", title: "My stay", icon: BedDouble },
+  attendance: {
     href: "/attendance",
-    title: "Attendance",
+    title: "Attendance & leave",
     icon: CalendarCheck,
-    roles: ["owner", "warden", "resident"],
   },
-  {
-    href: "/visitors",
-    title: "Visitors",
-    icon: ContactRound,
-    roles: ["owner", "warden", "resident"],
-  },
-  {
-    href: "/mess",
-    title: "Mess",
-    icon: Utensils,
-    roles: ["owner", "warden", "resident"],
-  },
-  {
-    href: "/tickets",
-    title: "Tickets",
-    roles: ["owner", "warden"],
-    icon: Wrench,
-  },
-  {
-    href: "/dues",
-    title: "Dues",
-    roles: ["owner", "accountant"],
-    icon: ReceiptText,
-  },
-  { href: "/staff", title: "Staff", roles: ["owner"], icon: Users },
-  {
+  visitors: { href: "/visitors", title: "Visitors", icon: ContactRound },
+  mess: { href: "/mess", title: "Mess", icon: Utensils },
+  tickets: { href: "/tickets", title: "Tickets", icon: Wrench },
+  dues: { href: "/dues", title: "Dues", icon: ReceiptText },
+  staff: { href: "/staff", title: "Staff", icon: Users },
+  subscription: {
     href: "/subscription",
     title: "Subscription",
     icon: Settings2,
-    roles: ["owner"],
   },
-];
+};
+type WorkspaceRole = Exclude<Role, "super_admin">;
+const menus: Record<
+  WorkspaceRole,
+  { label: string; pages: (keyof typeof pages)[] }
+> = {
+  owner: {
+    label: "Organization owner",
+    pages: [
+      "overview",
+      "reports",
+      "dues",
+      "staff",
+      "attendance",
+      "visitors",
+      "tickets",
+      "mess",
+      "subscription",
+    ],
+  },
+  warden: {
+    label: "Warden",
+    pages: ["overview", "visitors", "attendance", "tickets", "mess"],
+  },
+  resident: {
+    label: "Resident",
+    pages: ["stay", "attendance", "visitors", "mess"],
+  },
+  accountant: { label: "Accountant", pages: ["dues"] },
+};
+function navigation(role: WorkspaceRole) {
+  return menus[role].pages.map((key) => {
+    const page = pages[key];
+    if (key === "visitors" && role === "warden")
+      return { ...page, title: "Visitor desk" };
+    if (key === "visitors" && role === "resident")
+      return { ...page, title: "My visitors" };
+    if (key === "overview" && role === "warden")
+      return { ...page, title: "Front desk" };
+    if (key === "dues" && role === "accountant")
+      return { ...page, title: "Dues & receipts" };
+    if (key === "mess" && role === "resident")
+      return { ...page, title: "My meals" };
+    return page;
+  });
+}
 export function Shell({
   name,
   role,
@@ -79,33 +93,45 @@ export function Shell({
   path: string;
   children: React.ReactNode;
 }) {
+  if (role === "super_admin")
+    throw Error("Super admins use the platform dashboard.");
+  const links = navigation(role);
   return (
-    <main className="workspace">
-      <header>
-        <strong>
-          <Building2 /> Haven
-        </strong>
-        <form action={logout}>
-          <button>Sign out</button>
-        </form>
+    <>
+      <header className="workspace-bar">
+        <div>
+          <strong>
+            <Building2 />
+            Haven
+          </strong>
+          <span>{menus[role].label}</span>
+          <form action={logout}>
+            <button>
+              <LogOut size={16} />
+              Sign out
+            </button>
+          </form>
+        </div>
       </header>
-      <nav aria-label="Workspace">
-        {pages
-          .filter((page) => page.roles.includes(role))
-          .map(({ href, title, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={path === href ? "page" : undefined}
-            >
-              <Icon size={17} />
-              {title}
-            </Link>
-          ))}
-      </nav>
-      <h1>{path === "/" ? name : pages.find((p) => p.href === path)?.title}</h1>
-      {path !== "/" && <p className="org">{name}</p>}
-      {children}
-    </main>
+      <main className="workspace">
+        {links.length > 1 && (
+          <nav aria-label="Workspace">
+            {links.map(({ href, title, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={path === href ? "page" : undefined}
+              >
+                <Icon size={17} />
+                {title}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <h1>{links.find((item) => item.href === path)?.title}</h1>
+        <p className="org">{name}</p>
+        {children}
+      </main>
+    </>
   );
 }

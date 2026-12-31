@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { read } from "../../../lib/read";
 import { report } from "../actions";
 import type { Role } from "../../auth/session";
@@ -26,6 +27,12 @@ export async function Portal({ error }: { role: Role; error?: string }) {
           <dd>{money(dues.reduce((n, d) => n + d.amount - d.paid, 0))}</dd>
         </div>
       </dl>
+      <div className="work-queue">
+        <Link href="/visitors">Request a visit</Link>
+        <Link href="/attendance#request-leave">Request leave</Link>
+        <Link href="/mess">Choose meals</Link>
+        <Link href="#complaint">Report an issue</Link>
+      </div>
       {error && (
         <p role="alert">
           Unable to submit. Check your complaint and try again.
@@ -66,7 +73,7 @@ export async function Portal({ error }: { role: Role; error?: string }) {
           </section>
         </div>
         <aside>
-          <form action={report}>
+          <form id="complaint" action={report}>
             <h3>Report an issue</h3>
             <label>
               Issue
