@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink as Link } from "../../loading/NavigationLink";
 import type { Role } from "../../auth/session";
 import {
   Building2,

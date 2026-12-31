@@ -1,4 +1,5 @@
 "use client";
+import { Spinner } from "../../loading/Spinner";
 import { useActionState } from "react";
 import { submitCode, type CodeState } from "../recovery";
 export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
@@ -7,6 +8,11 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
     {},
   );
   const verify = purpose === "verify";
+  const submitLabel = !state.email
+    ? "Send code"
+    : verify
+      ? "Verify email"
+      : "Update password";
   return (
     <section>
       <h2>{verify ? "Verify your email" : "Reset your password"}</h2>
@@ -66,14 +72,18 @@ export function AccountForm({ purpose }: { purpose: "verify" | "reset" }) {
         <button
           suppressHydrationWarning
           disabled={pending}
+          aria-live="polite"
           name="intent"
           value={state.email ? "confirm" : "request"}
         >
-          {state.email
-            ? verify
-              ? "Verify email"
-              : "Update password"
-            : "Send code"}
+          {pending ? (
+            <>
+              <Spinner />
+              {state.email ? "Checking code…" : "Sending code…"}
+            </>
+          ) : (
+            submitLabel
+          )}
         </button>
         {state.email && (
           <a href={"/account?purpose=" + purpose}>

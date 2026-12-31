@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink as Link } from "../../loading/NavigationLink";
 import { read } from "../../../lib/read";
 import { report } from "../actions";
 import type { Role } from "../../auth/session";

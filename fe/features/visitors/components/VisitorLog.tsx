@@ -1,5 +1,5 @@
 import { HistoryPages } from "./HistoryPages";
-import Link from "next/link";
+import { NavigationLink as Link } from "../../loading/NavigationLink";
 import { Clock3, DoorOpen, CalendarCheck, History } from "lucide-react";
 import { indiaDate } from "../../dues/data";
 import { VisitRow } from "./VisitRow";

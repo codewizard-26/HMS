@@ -152,8 +152,25 @@
 .pa-directory {
   grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
 }
-.pa-directory[aria-busy="true"] {
-  opacity: 0.7;
+.pa-directory [aria-busy="true"] {
+  opacity: 0.6;
+}
+.pa-list-title {
+  display: grid;
+  min-width: 144px;
+}
+.pa-list-title > * {
+  grid-area: 1/1;
+}
+.pa-list-title h3[aria-hidden="true"] {
+  visibility: hidden;
+}
+.pa-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #185642;
 }
 .platform nav {
   padding: 20px 16px;

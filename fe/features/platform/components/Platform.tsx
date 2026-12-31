@@ -1,7 +1,8 @@
 "use client";
+import { Spinner } from "../../loading/Spinner";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { NavigationLink as Link } from "../../loading/NavigationLink";
 import {
   Building2,
   Users,
@@ -133,7 +134,7 @@ export function Platform({
             {notice}
           </p>
         )}
-        <div className="pa-directory" aria-busy={loading}>
+        <div className="pa-directory">
           <nav aria-label="Organizations">
             <h2>Organizations</h2>
             <div className="pa-input">
@@ -197,7 +198,14 @@ export function Platform({
               )}
             </div>
             <div className="pa-row pa-tools">
-              <h3>Accounts ({org.members})</h3>
+              <div className="pa-list-title">
+                <h3 aria-hidden={loading}>Accounts ({org.members})</h3>
+                {loading && (
+                  <span className="pa-loading" role="status">
+                    <Spinner /> Loading accounts
+                  </span>
+                )}
+              </div>
               <form
                 key={selected + search}
                 onSubmit={(event) => {
@@ -229,11 +237,13 @@ export function Platform({
                 {search && <Link href={pageLink(org.id)}>Clear</Link>}
               </form>
             </div>
-            <AccountList data={data} org={org} open={open} search={search} />
+            <div aria-busy={loading} inert={loading}>
+              <AccountList data={data} org={org} open={open} search={search} />
+            </div>
             {total > pageSize && (
               <div className="pa-row pa-pages">
                 <button
-                  disabled={page === 1}
+                  disabled={loading || page === 1}
                   onClick={() => go(pageLink(org.id, search, page - 1))}
                 >
                   Previous
@@ -242,7 +252,7 @@ export function Platform({
                   Page {page} of {Math.ceil(total / pageSize)}
                 </span>
                 <button
-                  disabled={page * pageSize >= total}
+                  disabled={loading || page * pageSize >= total}
                   onClick={() => go(pageLink(org.id, search, page + 1))}
                 >
                   Next
@@ -251,7 +261,7 @@ export function Platform({
             )}
           </section>
         </div>
-        {loading && <p role="status">Loading accounts…</p>}
+
         {target !== undefined && (
           <AccessDialog
             organization={org}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink as Link } from "../../loading/NavigationLink";
 import type { Register } from "../types";
 export function HistoryPages({ data: { page, pages } }: { data: Register }) {
   if (pages <= 1) return null;
