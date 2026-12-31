@@ -1,52 +1,127 @@
-# Haven deployment
+# Deploying Haven
 
-## Before release
+[Project overview](README.md) · [Configuration](README.md#configuration) · [Backups and rollback](#backups-and-rollback)
 
-Deploy from a clean checkout on a host with Node 22.20+ and npm. The web and API processes run on the same host. Keep local credentials, archives, PostgreSQL management tools and migration credentials out of the web process. Use separate database projects for staging and production.
+Haven runs as two Node.js processes on the same host. A reverse proxy serves Next.js over HTTPS. Next.js reaches Fastify on loopback. Fastify connects to PostgreSQL and the SMTP server.
 
-1. Run `npm ci`, `npm run check`, `npm run build` and `npm audit --omit=dev`. Deploy the production output with its runtime dependencies, package manifests and the public certificate file `be/supabase-ca.crt`. Keep the migration files and management scripts available to the release job.
-2. Set `DATABASE_URL` or supply a separate `DATABASE_URL_UNPOOLED` with migration credentials. Check the target project, branch and database. Back up existing data before running `npm run migrate`. This command checks migration hashes and serializes concurrent runs. Run pending migrations on the staging branch first. Run `npm run db:check` in the release job after migration. This checks the history and required columns using read-only connections. The API role needs SELECT on hmss_migrations for this check.
-3. Provide `DATABASE_URL` and SMTP variables in `.env.example` as backend runtime secrets. Use a runtime role with only the required table and sequence permissions. Supply the certificate-verified connection string from the target branch. Use a separate database owner for migrations and archives. Leave both preview rates unset while pricing is undecided.
-4. Run `npm start -w be` and `npm start -w fe` as supervised processes with `NODE_ENV=production`. The production API requires SMTP and database settings injected at runtime. It does not automatically load local env files. Use default ports 4000 and 3000 or provide matching API_PORT and frontend API_URL values. Only the web process needs API_URL. The production API binds to loopback. Restart both processes after a release.
-5. Terminate HTTPS at a reverse proxy. Route the application hostname to port 3000. Keep both raw ports private. Preserve Host, overwrite forwarded headers at the trusted edge and rate-limit submissions per client there. Never cache authenticated responses. The API uses per-email, per-process limits for login and recovery. Add shared throttling before horizontal scaling.
-6. Probe `http://127.0.0.1:4000/health/live` and `/health/ready` from the host. Readiness checks the database and required account columns. Alert on repeated failures, backup errors, failed email delivery and abnormal API errors. Never log submitted forms or auth headers.
+```text
+Browser ── HTTPS ── Reverse proxy ── Next.js :3000 ── Fastify 127.0.0.1:4000
+                                                            ├── PostgreSQL
+                                                            └── SMTP
+```
 
-Verify email delivery with a controlled mailbox before inviting users. Existing unverified accounts must verify before receiving a production session. Issue a code using **Send code** and enter it in the same form. Codes are single-use, valid for 20 minutes and rate limited. A password reset revokes existing sessions. In development without SMTP, signup and sign-in work, verification is skipped and recovery is unavailable.
+The API binds to `127.0.0.1`. Separate hosts or containers need a shared network namespace or a change to the API binding and network policy. Changing only the frontend URL cannot make a loopback listener reachable from another host.
 
-## Supabase connection
+## 1. Prepare the release
 
-Use the URI from **Connect → ORM → Drizzle** for the shared pooler or **Direct connection** for an IPv6 host. The backend derives the direct connection on port 5432 from the shared pooler username for migrations and backups. Set `DATABASE_URL` and optionally put the raw database password in `SUPABASE_DB_PASSWORD`. The latter takes precedence only for the runtime URL and for migrations that reuse it. If you configure a separate direct migration URL, include its own encoded password. Never put database secrets in frontend environment variables.
+Use a clean checkout of the intended commit, Node.js 22.20 or later and npm. Keep development credentials, database dumps and presentation files out of the release package.
 
-The shared pooler supports IPv4. Run migrations from a host that can reach the direct endpoint. Both URLs must refer to the same project and database. PostgreSQL error 28P01 means authentication failed. Check the role and database password before retrying.
+```sh
+npm ci
+npm run check
+npm run build
+npm audit --omit=dev
+```
 
-The bundled [Supabase root certificate](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) is public. For rotation, obtain the current certificate from Supabase Database Settings and verify it before replacing the file. The migration job runs `be/scripts/supabase-access.sql` before committing Supabase schema changes. Apply the same access restrictions before serving a restored database.
+The build produces `be/dist/server.js` and `fe/.next`. Preserve the workspace layout, production dependencies, package manifests, Next.js configuration and `be/supabase-ca.crt`. The release job also needs the SQL migrations and database scripts. Build and verify the same revision that will receive production traffic.
 
-## Release verification
+## 2. Configure each process
 
-Use a controlled staging organization to confirm that verification, sign-in, password recovery and logout work. Add a property and room, check in a resident and verify that another organization cannot view the stay. Verify staff permissions and check the owner report. Confirm that the retired /platform path returns 404. Check the health probes and logs before routing customer traffic to a new release.
+Use the [environment variable reference](README.md#configuration). Inject production values through the deployment environment. The production API does not load development env files.
 
-## Local presentation access
+| Process | Settings |
+| --- | --- |
+| Fastify API | `NODE_ENV=production`, `DATABASE_URL`, the five SMTP settings and any required API overrides |
+| Next.js | `NODE_ENV=production` and `API_URL=http://127.0.0.1:4000` unless the API port changes |
+| Release job | Runtime database URI for verification and a direct migration URI when using a separate database owner |
+| Backup job | Direct connection credentials, PostgreSQL client tools and a private `BACKUP_DIR` |
 
-When running the separate local presentation server on ports 4310 and 4311, use its own sign-in page at http://127.0.0.1:4310. To also sign in from a Next.js development server on port 3000, set `LOCAL_SHOWCASE_EMAILS` in `fe/.env.development.local` to the comma-separated presentation email addresses. Only these logins and their sessions use the loopback API on port 4311. All other sign-ins, registrations and account recovery requests use the configured primary API. Production builds ignore this setting.
+Use separate staging and production databases. Limit the runtime role to the required tables and sequences. A non-owner role also needs compatible row-level security policies. The role used for `db:check` needs read access to `hmss_migrations`.
+
+### Supabase connection
+
+- Set `DATABASE_URL` to the shared pooler URI or the direct PostgreSQL URI. The application uses Drizzle and node-postgres. A Supabase API key cannot substitute for a database password.
+- For a shared pooler, the tools derive the direct host and port 5432 from the project reference in the username. The release and backup hosts must be able to reach that endpoint, even when the runtime pooler works over IPv4.
+- Set `DATABASE_URL_UNPOOLED` when a dedicated migration owner is needed. Include its own encoded password. Both URLs must resolve to the same project and database.
+- The backend verifies Supabase connections using the bundled public root certificate. For rotation, obtain the replacement from Supabase Database Settings and verify it before updating `be/supabase-ca.crt`.
+
+### Platform administration
+
+`PLATFORM_ADMIN_ID` selects one verified, enabled `super_admin` account by UUID. It grants access across organizations, including account deletion and organization suspension. Sign-up and staff invitations cannot create this role. An unset or invalid ID grants no platform-wide access.
+
+Use a private administrator account before onboarding customers. Keep `SHOWCASE_ORG_ID` and `LOCAL_SHOWCASE_EMAILS` unset for production. Remove access to shared presentation credentials and revoke previous sessions. Check the administrator ID separately because turning off showcase access alone does not remove an explicit platform grant.
+
+### Email and billing
+
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`. The sender must be an email address. Verify delivery with a controlled mailbox before inviting users.
+
+Leave both preview rates unset until pricing is approved. Setting a rate changes estimates only.
+
+## 3. Back up and migrate
+
+Confirm the database project, branch and database name. Back up existing data and rehearse the upgrade in staging first. Run migrations once from the release job before switching application traffic.
+
+```sh
+npm run migrate
+npm run db:check
+```
+
+The migration runner serializes concurrent runs, checks file digests and applies pending SQL in one transaction. For Supabase it runs [the access script](be/scripts/supabase-access.sql) before commit to enable row-level security and revoke direct Data API grants on application tables.
+
+The read-only check compares migration history and probes the required account and organization columns through the configured connections. Resolve drift or connection failures before rollout. Never edit applied migration files.
+
+## 4. Start the services
+
+Run the commands below as separate supervised processes from the repository root. Start the API first.
+
+```sh
+npm start -w be
+```
+
+```sh
+npm start -w fe -- --hostname 127.0.0.1 --port 3000
+```
+
+Terminate HTTPS at the reverse proxy. Forward the application hostname to the web process, preserve the host header and overwrite forwarded headers at the trusted edge. Keep raw application ports private and disable caching of authenticated responses. Apply per-client limits at the edge. The API's login and recovery limits are per process.
+
+## 5. Verify the release
+
+Run these probes from the application host.
+
+| Probe | Expected result |
+| --- | --- |
+| `GET http://127.0.0.1:4000/health/live` | HTTP 200 when Fastify is responding |
+| `GET http://127.0.0.1:4000/health/ready` | HTTP 200 when the database and required columns are accessible. HTTP 503 indicates a failed probe. |
+| `GET https://<application-host>/` | The sign-in page loads for a signed-out browser |
+
+Use a controlled staging organization for the following checks.
+
+- [ ] Register an owner, send a verification code and sign in. Confirm password reset revokes existing sessions. Codes expire after 20 minutes and are single-use.
+- [ ] Create a property, room and stay. Verify that an owner from another organization cannot see the stay.
+- [ ] Invite staff and a resident. Submit a visit as the resident, approve it as the owner, then record arrival and exit as the warden.
+- [ ] Approve leave and confirm attendance and visitor restrictions on the covered dates.
+- [ ] Record a charge and a partial receipt. Check the remaining balance and the owner report.
+- [ ] If platform administration is enabled, verify the designated login can manage organizations at `/platform`. Confirm an ordinary owner cannot access that dashboard.
+- [ ] Review service logs, sign out and verify protected pages require authentication again.
+
+Monitor readiness failures, application errors, email delivery and backup completion. Keep credentials, session headers and submitted forms out of logs. Owner activity reports cover successful business changes and session events. They do not capture every read, failed sign-in or direct database edit.
 
 ## Backups and rollback
 
-Install PostgreSQL client tools of a compatible version on the backup host. Use PG_BIN for a nonstandard installation. Set BACKUP_DIR to a private encrypted location outside the checkout. In scheduled infrastructure run `npm run backup` with the direct URL. Choose frequency, off-site replication and retention according to recovery needs. No scheduler is installed by this repository.
+Install compatible `pg_dump` and `pg_restore` tools. Set `PG_BIN` if the executables are outside the system path. Set `BACKUP_DIR` to a private, encrypted location outside the checkout and schedule backups through your infrastructure.
 
-The custom archive contains private resident data and password hashes. The script excludes session rows, unused account codes and staff invitations. Archives are not encrypted by the script. Restrict file access, encrypt at rest, and avoid untrusted archives. Only completed files end with .dump. The archive covers the public schema, omitting cluster roles and grants.
+```sh
+npm run backup
+```
 
-For a restore, set RESTORE_DATABASE_URL to a separate database with an empty public schema and use `npm run restore -- /absolute/path/file.dump`. Reapply runtime grants, inspect organization and receipt counts, then verify login and balance reports in isolation. Switch traffic only after validation. Retain the previous database for rollback.
+A completed archive ends in `.dump`. A `.partial` file is incomplete. The archive contains the public schema, resident data and password hashes. It excludes session, account-code and staff-invitation rows, and omits cluster roles and grants. The script does not encrypt the archive.
 
-Roll back application binaries only if compatible with the migrated schema. Otherwise restore to a separate target or use a tested forward migration. Never edit existing migration files.
+For recovery, set `RESTORE_DATABASE_URL` to a separate direct connection with an empty public schema. Use a trusted archive and an absolute path.
 
-## Access review
+```sh
+npm run restore -- /absolute/path/haven-backup.dump
+```
 
-The API derives organization and resident scope from the authenticated session. Authorization is enforced in the API and scoped queries. Supabase migrations also enable row-level security and revoke Data API grants on the application tables. Tenant isolation inside the backend relies on the scoped queries. A separate non-owner API role needs explicit table grants and corresponding RLS policies. The historical migration 014 remains intact for checksum compatibility. It creates no accounts. Keep SHOWCASE_ORG_ID unset on customer deployments. A dedicated presentation API can opt in to one marked organization by setting this variable to its UUID. Showcase access alone only allows the super admin to view their own organization.
+Reapply access restrictions and runtime grants on the restored target. Point the verification job at that target, run `npm run db:check`, compare organization and receipt totals and verify sign-in and balances before switching traffic.
 
-## Platform administration
-
-Run migration 015 before deploying this version of the API. Set backend-only `PLATFORM_ADMIN_ID` to the account UUID of a verified, enabled `super_admin` and restart the API. This grants management of every organization, including permission to delete staff and resident accounts. The designated login can restore its own suspended organization. An empty or invalid setting grants no global access. Sign-up and invitations cannot grant this role.
-
-Before onboarding real customers, use a private administrator login with credentials that have never been shared. Remove presentation access, revoke existing presentation sessions and keep credential sheets out of source control.
-
-Owner reports show current occupancy and balances alongside collections over 7, 30 or 90 India calendar days. The activity log covers successful API business mutations, session creation and revocation, password resets and verification. It excludes raw form bodies and credentials. It does not record every read, failed login, direct database edit or infrastructure event. Plan retention and separate protected log storage before production.
+For an application rollback, redeploy the previous revision only if it supports the current schema. Otherwise use a tested forward migration or recover to a separate target. Retain the previous database until recovery is verified.

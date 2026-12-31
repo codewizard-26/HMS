@@ -1,75 +1,140 @@
-# Haven • Hostel management
+# Haven
 
-One npm workspace with a Next.js frontend in `fe/` and a private Fastify API in `be/`. The backend uses Drizzle ORM with the node-postgres driver for PostgreSQL on Supabase. Database credentials stay in the backend.
+**Multi-tenant hostel management for owners, wardens, accountants and residents.**
 
-## Local setup
+Haven brings room allocation, resident records, daily operations and fee tracking into one workspace per organization. An organization can manage multiple properties. A designated platform administrator manages access across organizations.
 
-Use Node 22.20+ and npm. From the repository root run `npm ci`, copy `.env.example` to `.env.local`, and set the Supabase Drizzle or direct URI and database password. Use the Postgres password from Database Settings. The API uses the bundled Supabase CA to verify both pooled and direct connections. Run `npm run migrate`, then `npm run dev`. Open http://localhost:3000 and create a workspace. The API binds to loopback on port 4000. No payment account is required.
+[Quick start](#quick-start) · [Roles](#roles-and-access) · [Workflows](#daily-workflows) · [Configuration](#configuration) · [Deployment](DEPLOYMENT.md)
 
-Use `npm run check` and `npm run build` before committing. Append new numbered SQL migrations instead of changing applied files. Keep production secrets in the runtime environment.
+## Quick start
 
-## Database development and diagnostics
+Use **Node.js 22.20 or later**, npm and a PostgreSQL database. Haven uses npm workspaces. Run commands from the repository root.
 
-The Drizzle table mappings live in `be/db/schema.ts`. The numbered SQL files in `be/migrations/` own the schema, triggers and constraints. For schema changes, append a migration and update the mapping together. The migration runner checks the stored digest of each applied file.
+### 1. Install dependencies
 
-Use Drizzle's query builder for normal reads and writes. Use its parameterized SQL templates for PostgreSQL-specific operations such as atomic bed selection and multi-step CTEs. Authenticated writes and activity records share a transaction.
+```sh
+npm ci
+```
 
-- Run `npm run db:check` to check the API and direct migration connections in read-only transactions. The command checks migration history without printing credentials. If either reports ENOTFOUND, verify the hostname in the provider dashboard for the intended project and check DNS on the machine running the API. A lookup failure occurs before authentication or migrations.
-- Open `http://127.0.0.1:4000/health/live` to check the server process. The `/health/ready` endpoint also probes the database. Keep port 3000 free for Next.js.
-- The backend development server and database commands read shell variables first, then root `.env.local`, then `be/.env`. Supply production API secrets through the process environment.
+### 2. Connect PostgreSQL
 
-## Features
+Create `be/.env` for local development. Set `DATABASE_URL` to the connection URI for a **development database**. Replace the sample values with your own.
 
-1. Organization owner signup, sign-in and revocable sessions.
-2. Property inventory, room capacity and occupancy.
-3. Resident check-in, checkout and stay history.
-4. Resident dues, manual receipts, complaints and maintenance.
-5. Staff permissions, resident access, attendance, leave, visitors and mess.
-6. Organization subscriptions based on room count. Pricing undecided and collection disabled. No Razorpay.
-7. Reporting, audit history, account recovery, tenant isolation review, backups and deployment.
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+API_PORT=4000
+```
 
-See [deployment and recovery](DEPLOYMENT.md) for SMTP, health checks, tenant access, backups and release steps.
+For Supabase, copy the PostgreSQL URI from **Connect → ORM → Drizzle**. You can supply the raw database password separately with `SUPABASE_DB_PASSWORD`. If you put it in the URI, URL-encode special characters. The migration command needs access to the direct database endpoint. See [Supabase connection](DEPLOYMENT.md#supabase-connection) for network and TLS requirements.
 
-## Structure
+### 3. Initialize the database and start Haven
 
-In `be/`, routes attach middleware and map requests to controllers. Controllers validate inputs with schemas and call services. Services scope SQL to the authenticated organization. In `fe/`, pages compose feature components. Each feature owns its data access and actions. Shared server utilities live in `fe/lib/`.
+Confirm the target database before applying migrations. Back up an existing database first.
 
-Stay dates use India time.
+```sh
+npm run migrate
+npm run db:check
+npm run dev
+```
 
-## Resident dues
+Open [Haven on localhost](http://localhost:3000). The root development command starts **both** Next.js and Fastify. Run it once per checkout. The API listens on `127.0.0.1:4000`.
 
-Owners add charges against active stays under **Dues**. Amounts are in INR and stored as integer paise. Receipts record money already collected by cash, UPI or bank transfer. Partial payments and settlement after checkout are supported. Review the method and amount before saving because receipt editing and reversals are unavailable. Open a receipt to print it or save a PDF. Organization subscription billing remains disabled.
+### 4. Set up your first hostel
 
-## Complaints and maintenance
+1. Choose **Create a workspace** to register an organization and its owner.
+2. In **Overview**, add a property and a room with its bed capacity.
+3. Check in a resident. Haven assigns an available bed and updates occupancy.
+4. Open **Staff** to invite a warden, accountant or resident. For a resident, select the active stay.
+5. Share the one-time code privately. The recipient selects **Join with an invite code** and enters the invited email and a new password.
 
-Use **Tickets** to log a room issue or link a current resident. Urgent issues appear first. Assignment is a person or team label and does not send notifications. Every update records an author, timestamp, status and note. Reopen a resolved item by expanding the resolved list and changing its status to Open. If another update wins, refresh and review history before retrying.
+Invitations expire after 24 hours. Issuing another code for the same address in that organization replaces the previous one. Haven displays the code once. Email delivery is used for verification and password recovery.
 
-## Staff and resident access
+## Roles and access
 
-Owners can issue a one-time code under **Staff**. Share it privately with the intended person, who selects **Join with an invite code** and supplies the invited email and a new password. Invitations expire after 24 hours. Issuing another code for the same address in the organization replaces the first. Codes are displayed once. No emails are sent. Each address belongs to one account.
+| Role | Starting page | Responsibilities |
+| --- | --- | --- |
+| Platform super admin | `/platform` | Review organizations and occupancy, suspend or restore access, revoke sessions and manage staff and resident logins |
+| Organization owner | `/` | Manage properties, staff, reports, dues and subscription preferences. Review resident requests and cover the front desk |
+| Warden | `/` | Check residents in and out, review leave and visits, record visitor arrivals and exits, manage tickets and meals |
+| Accountant | `/dues` | Issue charges, record payments and print receipts, including settlement after checkout |
+| Resident | `/portal` | View personal balances, receipts and attendance. Request leave and visits, report issues and choose meals |
 
-| Role | Access |
-| --- | --- |
-| Platform super admin | Search all organizations and accounts, suspend or restore organizations, revoke sessions and manage staff and resident logins |
-| Owner | Manage properties, access, reports, dues and subscriptions. Review resident requests and cover the front desk when needed |
-| Warden | Manage stays, visitor approvals and the gate register, leave reviews, tickets and meals |
-| Accountant | View current residents and manage dues and receipts, including outstanding balances after checkout |
-| Resident | Own active stay, dues, complaints, attendance, leave, visits and property menu |
+Staff access spans the properties in their organization. Resident access follows the linked active stay and ends at checkout. Each email belongs to one account. Returning residents currently need a new email for a new stay.
 
-The configured platform administrator uses **Platform overview** to select an organization. Suspending an organization blocks sign-in and closes existing user sessions. Restoring it preserves individual account settings. **Manage** can sign out owners and other members. Only staff and resident accounts can be disabled or permanently deleted. Deletion requires the email and preserves stays, dues and receipts. Platform actions are logged against the affected organization.
+Suspending an organization revokes member sessions. Restoring access preserves individual account settings. The platform administrator can delete staff or resident logins while retaining stay and payment records. Owner and super-admin logins are protected from deletion.
 
-Disabling a staff account revokes its sessions. Re-enabling requires a fresh login. Staff roles apply across all properties in their organization.
-
-
-The owner overview and warden front desk link to pending visits, leave requests, unresolved tickets and the gate register. The gate count includes approved guests expected today and guests still on site. The resident portal links directly to visit, leave, meal and complaint forms.
+Platform-wide access requires a verified, enabled super-admin account explicitly designated in the backend. See [platform administration](DEPLOYMENT.md#platform-administration) before enabling it.
 
 ## Daily workflows
 
-- Under **Staff**, choose Resident and select the current stay. Use one email per account. Check the email, room and bed before sharing the code. Checkout ends access. Returning residents currently need a new email for a new stay.
-- **Attendance** uses India time. Active residents are present by default. Approved leave marks them absent on every covered date, including both endpoints. Pending and declined requests leave attendance unchanged. Staff review requests of up to 90 days. The recent history uses the same rule for up to 100 entries over the preceding 30 days. Legacy manual records remain in the database.
-- Only residents can **request a visit**. The API links each request to the signed-in resident’s current stay. Owners open **Visitors** on the review list. Wardens open **Visitor desk** on the gate register. Both can approve or decline pending requests and revoke approval before arrival. Approved guests appear at the gate on the visit date. Approved host leave blocks new requests, approval and arrival on the covered dates. Staff can decline a pending request, revoke approval or sign out a guest who arrived before leave was approved. Staff record arrival on that date and can still record exit after checkout. Residents see only their own visits.
-- In **Mess**, staff publish a menu per property, date and meal. Republishing replaces the menu and retains responses. Residents opt in or skip. Staff mark each serving once on the meal date.
+| Workflow | How it works |
+| --- | --- |
+| Attendance and leave | Active residents are present by default. Approved leave marks them absent on each covered date, including the first and last day. Pending and declined requests leave attendance unchanged. Requests can span up to 90 days. |
+| Visitors | Only residents can request visits. Owners and wardens review requests. Approved guests appear at the gate on the visit date. Host leave blocks requests, approval and arrival on affected dates. Staff can still record an exit after leave or checkout. |
+| Meals | Publish a menu for a property, date and meal. Residents opt in or skip. Staff record each serving once. Republishing a menu retains responses. |
+| Complaints and maintenance | Residents report issues from their portal. Staff prioritize, assign, resolve and reopen tickets. Updates record the author, time and note. Assignment labels do not send notifications. |
+| Reports | Owners can review occupancy, outstanding balances, collections over 7, 30 or 90 days and account activity. |
 
-## Subscription preview
+Calendar days use India time (`Asia/Kolkata`). The owner and warden dashboards link directly to pending visits, leave requests, unresolved tickets and the gate register.
 
-Only owners can edit the contact and preferred cycle. Every recorded room counts once, regardless of occupancy or bed count. Leave both optional preview rates blank while pricing is undecided. Each rate is a whole number of paise per room for the complete cycle, configured on the backend. The annual rate is independent of the monthly rate. Settings never initiate a charge or invoice.
+### Resident payments and SaaS billing
+
+Haven records resident charges in INR using integer paise. Owners and accountants record payments already received by cash, UPI or bank transfer. Partial payments are supported. Review receipts before saving because editing and reversals are unavailable. Open a receipt to print it or save it as a PDF.
+
+**Organization subscriptions are preview-only.** Each room counts once, regardless of occupancy or bed capacity. Owners can save a billing contact and cycle. Optional rates produce estimates. Haven does not initiate payments or issue subscription invoices.
+
+## Configuration
+
+Backend development commands read process variables first, then the root `.env.local`, then `be/.env`. For frontend overrides, use `fe/.env.local`. Keep database and mail credentials in the backend. The production API reads its settings from the process environment.
+
+| Setting | Used by | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | API | Required PostgreSQL connection URI |
+| `SUPABASE_DB_PASSWORD` | API and database tools | Optional raw password override for the Supabase runtime URI |
+| `DATABASE_URL_UNPOOLED` | Migration and backup jobs | Optional direct URI with its own credentials for the same database |
+| `API_PORT` | API | Defaults to `4000` on loopback |
+| `API_URL` | Next.js server | Defaults to `http://127.0.0.1:4000`. Supply the base URL without `/api` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | API | Required in production. Use an email address for the sender and TLS on port 465 or STARTTLS on 587 |
+| `PLATFORM_ADMIN_ID` | API | Optional account UUID for platform-wide management |
+| `PREVIEW_MONTHLY_PAISE`, `PREVIEW_ANNUAL_PAISE` | API | Optional amount per room for the complete cycle. Leave unset until pricing is approved |
+
+Local development without SMTP skips email verification and disables password recovery. A production API without valid SMTP configuration fails at startup.
+
+## Architecture
+
+The browser talks to Next.js. Server components and actions call the private Fastify API, which derives access from the session and queries PostgreSQL through Drizzle ORM and node-postgres.
+
+| Directory | Responsibility |
+| --- | --- |
+| [fe/app](fe/app) | Next.js App Router pages, layouts and error handling |
+| [fe/features](fe/features) | Feature components, server actions and data access |
+| [fe/lib](fe/lib) | Shared server-side API and session transport |
+| [be/routes](be/routes) and [be/middleware](be/middleware) | HTTP routes, session checks, role restrictions and activity logging |
+| [be/controllers](be/controllers) and [be/schemas](be/schemas) | Request handling and Zod validation |
+| [be/services](be/services) and [be/db](be/db) | Business rules, organization-scoped queries and Drizzle mappings |
+| [be/migrations](be/migrations) and [be/scripts](be/scripts) | Numbered SQL migrations, diagnostics, backup and restore tooling |
+
+For schema changes, append a numbered SQL migration and update [the Drizzle schema](be/db/schema.ts) together. The migration runner compares checksums with the database ledger. Editing an applied migration breaks that check.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start both development servers |
+| `npm run check` | Type-check the frontend and backend |
+| `npm run build` | Compile the API and build the production web app |
+| `npm run migrate` | Apply pending migrations to the configured database |
+| `npm run db:check` | Verify connections, migration history and required columns in read-only transactions |
+| `npm run backup` | Create a PostgreSQL archive of the public schema |
+| `npm run restore -- /absolute/path/file.dump` | Restore a trusted archive into an empty, separate target |
+
+## Deployment
+
+Follow the [deployment and recovery guide](DEPLOYMENT.md) for build checks, production settings, migration order, service startup, backups and rollback. The current topology runs both services on the same host with only the web app behind the public HTTPS endpoint.
+
+| Symptom | First check |
+| --- | --- |
+| `EADDRINUSE` on port 4000 | Check [API liveness](http://127.0.0.1:4000/health/live). If Haven is already running, reuse it or stop the earlier development command before restarting. |
+| Sign-in reports an unavailable service | Check [API readiness](http://127.0.0.1:4000/health/ready), then run `npm run db:check`. Confirm the frontend API URL matches the backend port. |
+| Database hostname fails to resolve | Check the provider hostname, DNS and network access to the direct endpoint as well as the pooler. |
+| PostgreSQL returns `28P01` | Verify the database role, database password and URI encoding. |
