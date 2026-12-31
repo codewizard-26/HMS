@@ -1,18 +1,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { credentials, signup } from "../schemas/auth.js";
-import {
-  register,
-  authenticate,
-  startSession,
-  endSession,
-} from "../services/auth.js";
+import { credentials } from "../schemas/auth.js";
+import { authenticate, startSession, endSession } from "../services/auth.js";
 import { token } from "../middleware/auth.js";
-export async function createAccount(req: FastifyRequest) {
-  const { name, email, password } = signup.parse(req.body);
-  const id = await register(name, email, password, !req.server.mailer);
-  if (req.server.mailer) return { verificationRequired: true };
-  return { token: await startSession(id) };
-}
 export async function login(req: FastifyRequest, res: FastifyReply) {
   const { email, password } = credentials.parse(req.body);
   const user = await authenticate(email, password);

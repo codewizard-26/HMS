@@ -491,3 +491,34 @@
     gap: 6px;
   }
 }
+
+.pa-heading {
+  margin-bottom: 24px;
+  gap: 12px;
+}
+.platform .pa-heading h1 {
+  margin: 0;
+}
+.pa-invite {
+  background: #eef7f1;
+  padding: 16px 24px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.platform .pa-provision {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.platform .pa-provision p {
+  margin: 0;
+}
+.platform .pa-provision input {
+  width: 100%;
+  min-width: 0;
+}
+.platform .pa-provision label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}

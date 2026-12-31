@@ -14,3 +14,24 @@ export async function manage(change: Change) {
   revalidatePath("/platform");
   return null;
 }
+
+export async function provisionOwner(
+  input: { name: string; email: string } | { org: string; email: string },
+): Promise<{ error: string } | { org: string; code: string; email: string }> {
+  const response = await request("platform/organizations", input);
+  if (response.status === 409)
+    return {
+      error:
+        "This email is already in use or the invitation has changed. Check the directory and try again.",
+    };
+  if (response.status === 400)
+    return { error: "Check the organization name and email address." };
+  if (!response.ok)
+    return {
+      error:
+        "Unable to confirm the invitation. Refresh the directory before retrying.",
+    };
+  const result = await response.json();
+  revalidatePath("/platform");
+  return result;
+}

@@ -1,3 +1,4 @@
+import { credentials } from "./auth.js";
 import { z } from "zod";
 export const directory = z.object({
   org: z.uuid().optional(),
@@ -16,3 +17,12 @@ export const operation = z.discriminatedUnion("action", [
 ]);
 export type Operation = z.infer<typeof operation>;
 export type Directory = z.infer<typeof directory>;
+
+export const onboarding = z.union([
+  credentials
+    .pick({ email: true })
+    .extend({ name: z.string().trim().min(1).max(80) })
+    .strict(),
+  organization.extend({ email: credentials.shape.email }).strict(),
+]);
+export type Onboarding = z.infer<typeof onboarding>;

@@ -3,7 +3,7 @@ import { accounts, organizations, sessions } from "../db/schema.js";
 import { activeAccount, platformGrant } from "../db/scope.js";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { db, atomic } from "../lib/db.js";
+import { db } from "../lib/db.js";
 
 const derive = promisify(scrypt);
 export const digest = (value: string) =>
@@ -15,31 +15,6 @@ export async function hashPassword(password: string) {
   return salt + ":" + key.toString("hex");
 }
 
-export async function register(
-  name: string,
-  email: string,
-  password: string,
-  passwordOnly: boolean,
-) {
-  const passwordHash = await hashPassword(password);
-  return atomic(async () => {
-    const [org] = await db()
-      .insert(organizations)
-      .values({ name })
-      .returning({ id: organizations.id });
-    const [owner] = await db()
-      .insert(accounts)
-      .values({
-        organizationId: org.id,
-        email,
-        passwordHash,
-        passwordOnly,
-        role: "owner",
-      })
-      .returning({ id: accounts.id });
-    return owner.id;
-  });
-}
 export async function authenticate(email: string, password: string) {
   const [user] = await db()
     .select({

@@ -10,7 +10,6 @@ export async function emailRecoveryEnabled() {
 const publicRoutes = new Set([
   "login",
   "join",
-  "signup",
   "codes",
   "codes/confirm",
   "auth/options",

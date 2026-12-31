@@ -4,18 +4,14 @@ import { redirect } from "next/navigation";
 import { request, session } from "../../lib/api";
 export async function access(data: FormData) {
   const join = data.get("mode") === "join";
-  const signup = data.get("mode") === "signup";
   const response = await request(
-    join ? "join" : signup ? "signup" : "login",
+    join ? "join" : "login",
     Object.fromEntries(data),
   );
   if (!response.ok) {
     if (response.status === 403) redirect("/?error=verification");
     if (response.status >= 500)
-      redirect(
-        (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") +
-          "error=unavailable",
-      );
+      redirect((join ? "/?join=1&" : "/?") + "error=unavailable");
     const error =
       response.status === 401
         ? "login"
@@ -24,9 +20,7 @@ export async function access(data: FormData) {
           : response.status === 429
             ? "limit"
             : "invalid";
-    redirect(
-      (join ? "/?join=1&" : signup ? "/?signup=1&" : "/?") + "error=" + error,
-    );
+    redirect((join ? "/?join=1&" : "/?") + "error=" + error);
   }
   const { token, verificationRequired, role } = await response.json();
   if (verificationRequired) redirect("/account?purpose=verify");

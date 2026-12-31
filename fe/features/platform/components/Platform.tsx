@@ -1,4 +1,5 @@
 "use client";
+import { OwnerInvite } from "./OwnerInvite";
 import { Spinner } from "../../loading/Spinner";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -118,7 +119,17 @@ export function Platform({
         </div>
       </header>
       <main className="pa-wrap">
-        <h1>Platform overview</h1>
+        <div className="pa-row pa-heading">
+          <h1>Platform overview</h1>
+          {platform && (
+            <OwnerInvite
+              onDone={(id) => {
+                setFilter("");
+                go(pageLink(id));
+              }}
+            />
+          )}
+        </div>
         <div className="pa-metrics">
           {metrics.map(({ label, value, icon: Icon, detail }) => (
             <div key={label}>
@@ -197,6 +208,18 @@ export function Platform({
                 </button>
               )}
             </div>
+            {platform && org.pendingOwner && (
+              <div className="pa-row pa-invite">
+                <span>Owner invitation pending · {org.pendingOwner}</span>
+                {!org.suspended && (
+                  <OwnerInvite
+                    key={org.id}
+                    organization={org}
+                    onDone={() => router.refresh()}
+                  />
+                )}
+              </div>
+            )}
             <div className="pa-row pa-tools">
               <div className="pa-list-title">
                 <h3 aria-hidden={loading}>Accounts ({org.members})</h3>

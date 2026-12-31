@@ -55,13 +55,13 @@ Use separate staging and production databases. Limit the runtime role to the req
 
 ### Platform administration
 
-`PLATFORM_ADMIN_ID` selects one verified, enabled `super_admin` account by UUID. It grants access across organizations, including account deletion and organization suspension. Sign-up and staff invitations cannot create this role. An unset or invalid ID grants no platform-wide access.
+`PLATFORM_ADMIN_ID` selects one verified, enabled `super_admin` account by UUID. It grants access across organizations, including account deletion and organization suspension. Owner and staff invitations cannot create this role. An unset or invalid ID grants no platform-wide access.
 
 Use a private administrator account before onboarding customers. Rotate any shared credentials and revoke previous sessions. Accounts use the same API regardless of email address.
 
 ### Email and billing
 
-Password sign-in, owner registration and one-time invitations work without SMTP. Without mail, new accounts have no proof of mailbox ownership and password recovery is unavailable. Use deliverable addresses and enable verification before opening public registration to customers.
+Password sign-in, owner onboarding and one-time invitations work without SMTP. Without mail, new accounts have no proof of mailbox ownership and password recovery is unavailable. Use deliverable addresses and enable verification before inviting customers.
 
 To enable verification and recovery, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`. The sender must be an email address. Verify delivery with a controlled mailbox before inviting users.
 
@@ -106,7 +106,7 @@ Run these probes from the application host.
 
 Use a controlled staging organization for the following checks.
 
-- [ ] Register an owner and sign in. Without SMTP, confirm the recovery link is hidden. With SMTP, verify the email address and confirm password reset revokes existing sessions. Codes expire after 20 minutes and are single-use.
+- [ ] As the designated admin, create an organization, then redeem the invitation as its owner and sign in. Without SMTP, confirm the recovery link is hidden. With SMTP, verify the email address and confirm password reset revokes existing sessions. Codes expire after 20 minutes and are single-use.
 - [ ] Create a property, room and stay. Verify that an owner from another organization cannot see the stay.
 - [ ] Invite staff and a resident. Submit a visit as the resident, approve it as the owner, then record arrival and exit as the warden.
 - [ ] Approve leave and confirm attendance and visitor restrictions on the covered dates.

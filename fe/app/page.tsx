@@ -9,7 +9,6 @@ export default async function Home({
   searchParams: Promise<Record<string, string>>;
 }) {
   const params = await searchParams;
-  const signup = params.signup === "1";
   const user = await home();
   if (user?.role === "super_admin") redirect("/platform");
   if (user?.role === "resident") redirect("/portal");
@@ -19,8 +18,7 @@ export default async function Home({
   ) : (
     <Access
       done={params.done}
-      join={params.join === "1" && !signup}
-      signup={signup}
+      join={params.join === "1"}
       error={params.error}
     />
   );

@@ -12,12 +12,10 @@ async function RecoveryLink() {
 export function Access({
   done,
   join,
-  signup,
   error,
 }: {
   done?: string;
   join: boolean;
-  signup: boolean;
   error?: string;
 }) {
   return (
@@ -43,19 +41,11 @@ export function Access({
       <section className="access">
         {/* Autofill extensions can annotate these controls before hydration. */}
         <form action={access}>
-          <h2>
-            {join
-              ? "Join your team"
-              : signup
-                ? "Create your workspace"
-                : "Welcome back"}
-          </h2>
+          <h2>{join ? "Join your team" : "Welcome back"}</h2>
           <p>
             {join
               ? "Use the email address and invite code provided by your organization."
-              : signup
-                ? "Set up your organization and owner account."
-                : "Sign in to manage your hostel."}
+              : "Sign in to manage your hostel."}
           </p>
           {done && (
             <p role="status">
@@ -81,11 +71,7 @@ export function Access({
                           : "Check the details and try again."}
             </p>
           )}
-          <input
-            type="hidden"
-            name="mode"
-            value={join ? "join" : signup ? "signup" : "login"}
-          />
+          <input type="hidden" name="mode" value={join ? "join" : "login"} />
           {join && (
             <label>
               Invite code
@@ -94,17 +80,6 @@ export function Access({
                 name="code"
                 autoComplete="off"
                 required
-              />
-            </label>
-          )}
-          {signup && (
-            <label>
-              Organization
-              <input
-                suppressHydrationWarning
-                name="name"
-                required
-                maxLength={80}
               />
             </label>
           )}
@@ -126,32 +101,22 @@ export function Access({
               type="password"
               minLength={12}
               maxLength={128}
-              autoComplete={
-                join || signup ? "new-password" : "current-password"
-              }
+              autoComplete={join ? "new-password" : "current-password"}
               required
             />
-            {(join || signup) && "Use at least 12 characters."}
+            {join && "Use at least 12 characters."}
           </label>
           <AccessButton
-            label={
-              join ? "Join workspace" : signup ? "Create workspace" : "Sign in"
-            }
-            busy={
-              join ? "Joining…" : signup ? "Creating workspace…" : "Signing in…"
-            }
+            label={join ? "Join workspace" : "Sign in"}
+            busy={join ? "Joining…" : "Signing in…"}
           />
-          <a href={join || signup ? "/" : "/?signup=1"}>
-            {join || signup
-              ? "Already registered? Sign in"
-              : "Create a workspace"}
-          </a>
-          {!signup && !join && (
+          {join && <a href="/">Already registered? Sign in</a>}
+          {!join && (
             <Suspense fallback={null}>
               <RecoveryLink />
             </Suspense>
           )}
-          {!signup && !join && <a href="/?join=1">Join with an invite code</a>}
+          {!join && <a href="/?join=1">Join with an invite code</a>}
         </form>
       </section>
     </main>

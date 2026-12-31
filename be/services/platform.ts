@@ -1,8 +1,10 @@
+import { randomBytes } from "node:crypto";
+import { organizations, invites, activity } from "../db/schema.js";
 import { platformAdmin } from "../db/scope.js";
 import { sql } from "drizzle-orm";
 import { db } from "../lib/db.js";
-import { sessionQuery } from "./auth.js";
-import type { Directory, Operation } from "../schemas/platform.js";
+import { digest, sessionQuery } from "./auth.js";
+import type { Directory, Operation, Onboarding } from "../schemas/platform.js";
 
 const pageSize = 12;
 // One authorized snapshot. Only the selected organization's page includes emails.
@@ -15,7 +17,7 @@ export async function overview(
 WITH viewer AS (${sessionQuery(token, verified)}),
 admin AS (SELECT * FROM viewer WHERE role='super_admin'),
 directory AS (
- SELECT o.id,o.name,o.suspended_at IS NOT NULL AS suspended,sp.cycle,
+ SELECT o.id,o.name,(SELECT email FROM staff_invites WHERE organization_id=o.id AND role='owner') AS "pendingOwner",o.suspended_at IS NOT NULL AS suspended,sp.cycle,
  (SELECT count(*) FROM accounts WHERE organization_id=o.id) AS members,
  count(DISTINCT p.id) AS properties, count(r.id) AS rooms,
  coalesce(sum(r.capacity),0) AS beds,coalesce(sum(live.occupied),0) AS occupied
@@ -81,4 +83,47 @@ export async function changeAccess(input: Operation) {
  expired AS (DELETE FROM account_codes WHERE account_id IN (SELECT id FROM changed))
  SELECT id FROM changed`);
   return rows[0];
+}
+
+export async function inviteOwner(input: Onboarding, actor: string) {
+  const code = randomBytes(24).toString("hex");
+  const tokenHash = digest(code);
+  return db().transaction(async (tx) => {
+    const email = input.email;
+    const existing = await tx.execute(
+      sql`SELECT 1 FROM accounts WHERE email=${email}`,
+    );
+    if (existing.rows.length) return null;
+    let org: string;
+    if ("org" in input) {
+      org = input.org;
+      // Update only an unclaimed invitation. Never replace an existing owner.
+      const result = await tx.execute(sql`
+    UPDATE staff_invites i SET token_hash=${tokenHash},email=${email},expires_at=now()+interval '24 hours'
+    FROM organizations o WHERE i.organization_id=o.id AND o.id=${org}
+    AND i.role='owner' AND o.suspended_at IS NULL AND NOT o.is_demo
+    RETURNING i.id`);
+      if (!result.rows.length) return null;
+    } else {
+      const [created] = await tx
+        .insert(organizations)
+        .values({ name: input.name })
+        .returning({ id: organizations.id });
+      org = created.id;
+      await tx
+        .insert(invites)
+        .values({ organizationId: org, email, role: "owner", tokenHash });
+    }
+    await tx
+      .insert(activity)
+      .values({
+        organizationId: org,
+        actor,
+        role: "super_admin",
+        subject: org,
+        action:
+          "org" in input ? "Owner invite replaced" : "Organization created",
+      });
+    return { org, code, email };
+  });
 }

@@ -41,7 +41,7 @@ Open [Haven on localhost](http://localhost:3000). The root development command s
 
 ### 4. Set up your first hostel
 
-1. Choose **Create a workspace** to register an organization and its owner.
+1. As the designated super admin, choose **New organization** on **Platform overview**. Enter the name and owner email. Share the one-time code privately. The owner selects **Join with an invite code** and sets a password. Use **Replace owner invite** for an unused or expired code. Public signup is disabled.
 2. In **Overview**, add a property and a room with its bed capacity.
 3. Check in a resident. Haven assigns an available bed and updates occupancy.
 4. Open **Staff** to invite a warden, accountant or resident. For a resident, select the active stay.

@@ -10,6 +10,7 @@ export type Organization = {
   id: string;
   name: string;
   suspended: boolean;
+  pendingOwner: string | null;
   cycle: string | null;
   members: number;
   properties: number;
