@@ -92,7 +92,8 @@ Backend development commands read process variables first, then the root `.env.l
 | `DATABASE_URL` | API | Required PostgreSQL connection URI |
 | `SUPABASE_DB_PASSWORD` | API and database tools | Optional raw password override for the Supabase runtime URI |
 | `DATABASE_URL_UNPOOLED` | Migration and backup jobs | Optional direct URI with its own credentials for the same database |
-| `API_PORT` | API | Defaults to `4000` on loopback |
+| `PORT` | API | Render supplies this port. When set, Fastify listens on `0.0.0.0` and ignores `API_PORT`. |
+| `API_PORT` | API | Local loopback port, default `4000` when `PORT` is unset |
 | `API_URL` | Next.js server | Defaults to `http://127.0.0.1:4000`. Supply the base URL without `/api` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | API | Optional as a group. Use an email address for the sender and TLS on port 465 or STARTTLS on 587 |
 | `PLATFORM_ADMIN_ID` | API | Optional account UUID for platform-wide management |
@@ -132,7 +133,7 @@ For schema changes, append a numbered SQL migration and update [the Drizzle sche
 
 ## Deployment
 
-Follow the [deployment and recovery guide](DEPLOYMENT.md) for build checks, production settings, migration order, service startup, backups and rollback. The current topology runs both services on the same host with only the web app behind the public HTTPS endpoint.
+Follow the [deployment and recovery guide](DEPLOYMENT.md) for Render with a separate Next.js host or for running both services on one host.
 
 | Symptom | First check |
 | --- | --- |

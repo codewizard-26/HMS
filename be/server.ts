@@ -13,11 +13,14 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
       process.exitCode = 1;
     });
   });
-const address = await api.listen({
-  port: Number(process.env.API_PORT || 4000),
-  host: "127.0.0.1",
+await api.listen({
+  port: Number(process.env.PORT || process.env.API_PORT || 4000),
+  host: process.env.PORT ? "0.0.0.0" : "127.0.0.1",
 });
-console.log("API listening at", address);
+// Fastify's display URL can show loopback even for a wildcard listener.
+const address = api.server.address();
+if (address && typeof address !== "string")
+  console.log(`API listening at http://${address.address}:${address.port}`);
 
 // Start the first TLS handshake before the initial sign-in, without blocking liveness.
 void db()

@@ -2,7 +2,15 @@
 
 [Project overview](README.md) · [Configuration](README.md#configuration) · [Backups and rollback](#backups-and-rollback)
 
-Haven runs as two Node.js processes on the same host. A reverse proxy serves Next.js over HTTPS. Next.js reaches Fastify on loopback. Fastify connects to PostgreSQL and optionally an SMTP server.
+## Render API with a separate Next.js host
+
+Use a Render Node web service with root directory `be`. Set the build command to `npm install --include=dev && npm run build`, the start command to `npm start` and the health check path to `/health/live`. Set `DATABASE_URL` and the designated `PLATFORM_ADMIN_ID` in the service environment.
+
+Render supplies [the HTTP port](https://render.com/docs/web-services#port-binding). When `PORT` is set, Fastify binds to `0.0.0.0` on that port. Check `/health/ready` on the Render HTTPS URL to verify database access after migration. Set the Next.js server's `API_URL` to that HTTPS origin without a trailing slash or `/api`, then redeploy the frontend.
+
+## Single-host alternative
+
+Leave `PORT` unset for the API. A reverse proxy serves Next.js over HTTPS. Next.js reaches Fastify on loopback. Fastify connects to PostgreSQL and optionally an SMTP server.
 
 ```text
 Browser ── HTTPS ── Reverse proxy ── Next.js :3000 ── Fastify 127.0.0.1:4000
@@ -10,7 +18,7 @@ Browser ── HTTPS ── Reverse proxy ── Next.js :3000 ── Fastify 12
                                                             └── SMTP (optional)
 ```
 
-The API binds to `127.0.0.1`. Separate hosts or containers need a shared network namespace or a change to the API binding and network policy. Changing only the frontend URL cannot make a loopback listener reachable from another host.
+The startup commands and local probe URLs below assume the single-host setup.
 
 ## 1. Prepare the release
 
