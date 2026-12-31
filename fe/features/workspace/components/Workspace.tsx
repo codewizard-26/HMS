@@ -35,7 +35,9 @@ export function Workspace({ data, error }: { data: Overview; error?: string }) {
       <div className={role === "owner" ? "columns" : undefined}>
         <div>
           <RoomList owner={role === "owner"} rooms={rooms} />
-          {rooms.length > 0 && <Stays stays={stays} rooms={rooms} />}
+          {rooms.length > 0 && (
+            <Stays owner={role === "owner"} stays={stays} rooms={rooms} />
+          )}
         </div>
         {role === "owner" && <InventoryForms properties={properties} />}
       </div>

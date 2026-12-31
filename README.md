@@ -43,8 +43,8 @@ Open [Haven on localhost](http://localhost:3000). The root development command s
 
 1. As the designated super admin, choose **New organization** on **Platform overview**. Enter the name and owner email. Share the one-time code privately. The owner selects **Join with an invite code** and sets a password. Use **Replace owner invite** for an unused or expired code. Public signup is disabled.
 2. In **Overview**, add a property and a room with its bed capacity.
-3. Check in a resident. Haven assigns an available bed and updates occupancy.
-4. Open **Staff** to invite a warden, accountant or resident. For a resident, select the active stay.
+3. Under **Residents**, owners can enter an email during check-in or select **Invite resident** beside an active stay. Leave email blank for a bed assignment only. Owners can replace or cancel invites and manage access here.
+4. Open **Staff** to invite a warden or accountant.
 5. Share the one-time code privately. The recipient selects **Join with an invite code** and enters the invited email and a new password.
 
 Invitations expire after 24 hours. Issuing another code for the same address in that organization replaces the previous one. Haven displays the code once. When configured, email delivery supports verification and password recovery.

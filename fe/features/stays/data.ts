@@ -1,6 +1,10 @@
 import { request } from "../../lib/api";
 export type Stay = {
   id: string;
+  email?: string | null;
+  inviteId?: string | null;
+  accountId?: string | null;
+  enabled?: boolean;
   roomId: string;
   resident: string;
   bed: number;

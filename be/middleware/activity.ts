@@ -7,6 +7,9 @@ import { z } from "zod";
 const actions: Record<string, string> = {
   properties: "Property added",
   rooms: "Room added",
+  "residents/invite": "Resident invited",
+  "residents/access": "Resident access changed",
+  "residents/cancel": "Resident invite cancelled",
   "check-in": "Resident checked in",
   "check-out": "Resident checked out",
   dues: "Charge added",

@@ -19,10 +19,14 @@ const inventoryFields = sql`
 
 export async function workspace(token: string, verified: boolean) {
   const { rows } = await db().execute(sql`
- WITH authorized AS (${sessionQuery(token, verified)}),viewer AS (SELECT org FROM authorized WHERE role IN ('owner','warden')), ${inventoryQuery},
+ WITH authorized AS (${sessionQuery(token, verified)}),viewer AS (SELECT org,role FROM authorized WHERE role IN ('owner','warden')), ${inventoryQuery},
  residents AS (
- SELECT s.id,s.room_id AS "roomId",s.bed,s.resident,s.arrived,s.departed,u.number,u.property
- FROM units u JOIN stays s ON s.room_id=u.id
+ SELECT s.id,s.room_id AS "roomId",s.bed,s.resident,s.arrived,s.departed,u.number,u.property,
+ a.id AS "accountId",a.enabled,i.id AS "inviteId",coalesce(a.email,i.email) AS email
+ FROM units u JOIN stays s ON s.room_id=u.id CROSS JOIN viewer v
+ LEFT JOIN accounts a ON v.role='owner' AND a.organization_id=v.org AND s.departed IS NULL AND a.stay_id=s.id
+ LEFT JOIN LATERAL (SELECT id,email FROM staff_invites WHERE organization_id=v.org AND stay_id=s.id AND expires_at>now() ORDER BY expires_at DESC LIMIT 1) i
+ ON v.role='owner' AND s.departed IS NULL AND a.id IS NULL
  )
  SELECT v.name,v.role, ${inventoryFields},
  (SELECT count(*)::int FROM visits g JOIN residents s ON s.id=g.stay_id
