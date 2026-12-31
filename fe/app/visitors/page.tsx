@@ -1,15 +1,21 @@
-import { requireRole } from "../../features/auth/session";
+import { read } from "../../lib/read";
 import { Shell } from "../../features/workspace/components/Shell";
 import { VisitorLog } from "../../features/visitors/components/VisitorLog";
+import type { Register, VisitParams } from "../../features/visitors/types";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<VisitParams>;
 }) {
-  const user = await requireRole("owner", "warden", "resident");
+  const params = await searchParams;
+  const page =
+    typeof params.page === "string" && /^[1-9]\d{0,5}$/.test(params.page)
+      ? params.page
+      : "1";
+  const data = await read<Register>("visitors?page=" + page);
   return (
-    <Shell path="/visitors" name={user.name} role={user.role}>
-      <VisitorLog error={(await searchParams).error} role={user.role} />
+    <Shell path="/visitors" name={data.name} role={data.role}>
+      <VisitorLog data={data} params={params} />
     </Shell>
   );
 }

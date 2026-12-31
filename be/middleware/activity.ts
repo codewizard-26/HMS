@@ -26,6 +26,12 @@ const actions: Record<string, string> = {
   "mess/choice": "Meal response recorded",
   "mess/serve": "Meal served",
 };
+const visitEvents = new Map([
+  ["Approved", "Visit approved"],
+  ["Declined", "Visit declined"],
+  ["Inside", "Visitor arrived"],
+  ["Left", "Visitor exited"],
+]);
 export function trackActivity(api: FastifyInstance) {
   api.addHook("onRoute", (route) => {
     if (route.method !== "POST") return;
@@ -46,6 +52,10 @@ export function trackActivity(api: FastifyInstance) {
                 body.stayId,
             );
           const path = route.url.replace(/^\/api\//, "");
+          const visitEvent =
+            path === "visitors/update"
+              ? visitEvents.get((result as { state: string }).state)
+              : undefined;
           const change =
             path === "platform/manage"
               ? (result as { organizationId: string; action: string })
@@ -58,7 +68,7 @@ export function trackActivity(api: FastifyInstance) {
               role: user.role,
               action: change
                 ? "Platform " + change.action
-                : (actions[path] ?? path),
+                : (visitEvent ?? actions[path] ?? path),
               subject: subject.data ?? null,
             });
         }

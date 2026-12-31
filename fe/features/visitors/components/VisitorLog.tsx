@@ -1,170 +1,153 @@
-import type { Role } from "../../auth/session";
-import { today, indiaDate } from "../../dues/data";
-import { read } from "../../../lib/read";
-import { listStays } from "../../stays/data";
-import { register, update } from "../actions";
-type Visit = {
-  id: string;
-  guest: string;
-  expected: string;
-  resident: string;
-  property: string;
-  number: string;
-  state: string;
-  purpose: string;
-  enteredAt: string | null;
-  exitedAt: string | null;
-  departed: boolean;
-};
-const stamp = (s: string) =>
-  new Date(s).toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata",
-  });
-export async function VisitorLog({
-  role,
-  error,
-}: {
-  role: Role;
-  error?: string;
-}) {
-  const staff = role !== "resident";
-  const [visits, stays] = await Promise.all([
-    read<Visit[]>("visitors"),
-    staff ? listStays() : [],
-  ]);
-  const date = today();
-  const hosts = stays.filter((s) => !s.departed);
-  const current = visits.filter(
-    (v) =>
-      v.state === "Inside" ||
-      (!v.departed &&
-        v.expected >= date &&
-        ["Pending", "Approved"].includes(v.state)),
+import { HistoryPages } from "./HistoryPages";
+import Link from "next/link";
+import { Clock3, DoorOpen, CalendarCheck, History } from "lucide-react";
+import { indiaDate } from "../../dues/data";
+import { VisitRow } from "./VisitRow";
+import { ResidentVisits } from "./ResidentVisits";
+import type { Register, VisitParams, View } from "../types";
+import "../visitors.css";
+
+const messages = new Map([
+  ["requested", "Request sent for review."],
+  [
+    "Approved",
+    "Visit approved. The guest will appear in the gate register on the visit date.",
+  ],
+  ["Declined", "Visit declined."],
+  ["Inside", "Arrival recorded."],
+  ["Left", "Exit recorded."],
+]);
+function StaffVisits({ data, view }: { data: Register; view?: string }) {
+  const pending = data.active.filter((v) => v.state === "Pending");
+  const inside = data.active.filter((v) => v.state === "Inside");
+  const expected = data.active.filter(
+    (v) => v.state === "Approved" && v.expected === data.day,
   );
-  const history = visits.filter((v) => !current.includes(v));
+  const upcoming = data.active.filter(
+    (v) => v.state === "Approved" && v.expected > data.day,
+  );
+  const tabs = {
+    review: {
+      label: "Needs review",
+      icon: Clock3,
+      rows: pending,
+      empty: "No requests need review.",
+      help: "New requests from residents appear here for approval.",
+    },
+    gate: {
+      label: "Gate register",
+      icon: DoorOpen,
+      rows: [...inside, ...expected],
+      empty: "No visitors on site or expected today.",
+      help: inside.length + " on site · " + expected.length + " expected today",
+    },
+    upcoming: {
+      label: "Upcoming",
+      icon: CalendarCheck,
+      rows: upcoming,
+      empty: "No future visits approved.",
+      help: "Approved visitors move to the gate register on their visit date.",
+    },
+    history: {
+      label: "History",
+      icon: History,
+      rows: data.history,
+      empty: "No past visits.",
+      help: "Completed, expired and declined visits.",
+    },
+  };
+  const order: View[] =
+    data.role === "warden"
+      ? ["gate", "review", "upcoming", "history"]
+      : ["review", "gate", "upcoming", "history"];
+  const selected = order.find((key) => key === view) ?? order[0];
+  const current = tabs[selected];
+  const EmptyIcon = current.icon;
   return (
     <>
-      {error && (
-        <p role="alert">
-          Unable to save. Check for duplicate visits, changed status or an
-          inactive stay.
-        </p>
-      )}
-      <div className="columns">
-        <div>
-          <section>
-            <h3>
-              Visitor register ·{" "}
-              {current.filter((v) => v.state === "Inside").length} inside
-            </h3>
-            {!current.length && <p>No upcoming or active visits.</p>}
-            {current.map((v) => (
-              <article key={v.id}>
-                <div>
-                  <b>
-                    {v.guest} · {v.state}
-                  </b>
-                  <p>
-                    {v.resident} · {v.property} / {v.number}
-                  </p>
-                  <p>
-                    {indiaDate(v.expected)} · {v.purpose}
-                  </p>
-                  {v.enteredAt && <p>Arrived {stamp(v.enteredAt)}</p>}
-                </div>
-                {staff && (
-                  <form className="row" action={update}>
-                    <input name="id" type="hidden" value={v.id} />
-                    {v.state === "Pending" && (
-                      <button name="state" value="Approved">
-                        Approve visit
-                      </button>
-                    )}
-                    {v.state === "Approved" && v.expected === date && (
-                      <button name="state" value="Inside">
-                        Record arrival
-                      </button>
-                    )}
-                    {v.state === "Inside" ? (
-                      <button name="state" value="Left">
-                        Record exit
-                      </button>
-                    ) : (
-                      <button name="state" value="Declined">
-                        Decline
-                      </button>
-                    )}
-                  </form>
-                )}
-              </article>
-            ))}
-          </section>
-          <section>
-            <h3>Visit history</h3>
-            {!history.length && <p>No past visits.</p>}
-            {history.map((v) => (
-              <article key={v.id}>
-                <div>
-                  <b>
-                    {v.guest} ·{" "}
-                    {v.enteredAt || v.state === "Declined"
-                      ? v.state
-                      : "Expired"}
-                  </b>
-                  <p>
-                    {v.resident} · {v.property} / {v.number} ·{" "}
-                    {indiaDate(v.expected)}
-                  </p>
-                  {v.enteredAt && <p>In {stamp(v.enteredAt)}</p>}
-                  {v.exitedAt && <p>Out {stamp(v.exitedAt)}</p>}
-                </div>
-              </article>
-            ))}
-          </section>
-        </div>
-        <aside>
-          {staff && !hosts.length ? (
-            <section>Check in a resident to register a visit.</section>
-          ) : (
-            <form action={register}>
-              <h3>New visit</h3>
-              {staff && (
-                <label>
-                  Host
-                  <select name="stayId">
-                    {hosts.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.resident} · {s.property} / {s.number} / Bed {s.bed}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                Visitor name
-                <input name="guest" required maxLength={80} />
-              </label>
-              <label>
-                Purpose
-                <input name="purpose" required maxLength={160} />
-              </label>
-              <label>
-                Visit date
-                <input
-                  type="date"
-                  name="expected"
-                  defaultValue={date}
-                  min={date}
-                  required
-                />
-              </label>
-              <button>Request visit</button>
-            </form>
-          )}
-        </aside>
+      <div className="visit-tabs" role="navigation" aria-label="Visitor lists">
+        {order.map((key) => {
+          const { label, icon: Icon, rows } = tabs[key];
+          return (
+            <Link
+              key={key}
+              href={"/visitors?view=" + key}
+              aria-current={selected === key ? "page" : undefined}
+              scroll={false}
+            >
+              <Icon size={18} />
+              {label}
+              {key !== "history" && <b>{rows.length}</b>}
+            </Link>
+          );
+        })}
       </div>
+      <section
+        className="visit-panel"
+        id={selected === "history" ? "history" : undefined}
+      >
+        <div className="row">
+          <h3>{current.label}</h3>
+          <p>{indiaDate(data.day)}</p>
+        </div>
+        <p>{current.help}</p>
+        {!current.rows.length && (
+          <div className="visit-empty">
+            <EmptyIcon size={26} />
+            <b>{current.empty}</b>
+            {selected !== "review" && pending.length > 0 && (
+              <Link href="/visitors?view=review">
+                Review requests ({pending.length})
+              </Link>
+            )}
+          </div>
+        )}
+        {current.rows.map((v) => (
+          <VisitRow
+            key={v.id}
+            visit={v}
+            view={selected}
+            history={selected === "history"}
+          />
+        ))}
+        {selected === "history" && <HistoryPages data={data} />}{" "}
+      </section>
+    </>
+  );
+}
+export function VisitorLog({
+  data,
+  params,
+}: {
+  data: Register;
+  params: VisitParams;
+}) {
+  const resident = data.role === "resident";
+  const status = messages.get(params.done ?? "");
+  return (
+    <>
+      {params.error ? (
+        <p role="alert">
+          {params.error === "unavailable"
+            ? "Could not confirm the update. Check the register before retrying."
+            : resident
+              ? params.error === "conflict"
+                ? "You already have a request for this guest on that date."
+                : "Check the visitor details and choose a date outside your approved leave."
+              : "The visit or the host’s availability changed. Review the current register."}
+        </p>
+      ) : (
+        status && (
+          <p role="status" className="visit-notice">
+            {status}
+          </p>
+        )
+      )}
+      {resident ? (
+        <ResidentVisits data={data} />
+      ) : (
+        <StaffVisits data={data} view={params.view} />
+      )}
     </>
   );
 }

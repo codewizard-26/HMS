@@ -1,14 +1,24 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
+import { token } from "../middleware/auth.js";
 import { visits, register, transition } from "../services/visitors.js";
-import { visit, change } from "../schemas/visitors.js";
-export const list = (req: FastifyRequest) =>
-  visits(req.user.org, req.user.stayId);
-export async function create(req: FastifyRequest, res: FastifyReply) {
-  const data = visit.parse(req.body);
-  const host = req.user.stayId ?? data.stayId;
-  if (!host) return res.code(400).send({ error: "host" });
+import { visit, change, registerQuery } from "../schemas/visitors.js";
+
+export async function list(req: FastifyRequest, res: FastifyReply) {
+  const session = token(req);
+  if (!session) return res.code(401).send({ error: "session" });
   return (
-    (await register(req.user.org, host, data)) ??
+    (await visits(
+      session,
+      Boolean(req.server.mailer),
+      registerQuery.parse(req.query).page,
+    )) ?? res.code(403).send({ error: "forbidden" })
+  );
+}
+export async function create(req: FastifyRequest, res: FastifyReply) {
+  const { org, stayId } = req.user;
+  if (!stayId) return res.code(403).send({ error: "forbidden" });
+  return (
+    (await register(org, stayId, visit.parse(req.body))) ??
     res.code(400).send({ error: "invalid" })
   );
 }
