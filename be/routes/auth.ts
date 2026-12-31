@@ -15,6 +15,9 @@ export async function authRoutes(router: FastifyInstance) {
       },
     },
   };
+  router.get("/auth/options", async () => ({
+    emailRecovery: Boolean(router.mailer),
+  }));
   router.post("/signup", { config }, createAccount);
   router.post("/join", { config }, join);
   router.post("/login", { config }, login);

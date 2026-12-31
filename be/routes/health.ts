@@ -8,6 +8,7 @@ export async function healthRoutes(api: FastifyInstance) {
     try {
       await db()
         .select({
+          passwordOnly: accounts.passwordOnly,
           verified: accounts.verifiedAt,
           demo: organizations.isDemo,
           suspended: organizations.suspendedAt,

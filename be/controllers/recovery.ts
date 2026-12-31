@@ -13,6 +13,7 @@ export async function send(req: FastifyRequest, res: FastifyReply) {
   return res.code(202).send({ ok: true });
 }
 export async function complete(req: FastifyRequest, res: FastifyReply) {
+  if (!req.server.mailer) return res.code(503).send({ error: "mail_disabled" });
   const valid = await confirm(confirmation.parse(req.body));
   return valid ? { ok: true } : res.code(400).send({ error: "invalid" });
 }

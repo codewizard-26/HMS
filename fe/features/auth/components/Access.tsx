@@ -1,6 +1,14 @@
+import { Suspense } from "react";
+import { emailRecoveryEnabled } from "../../../lib/api";
 import { AccessButton } from "./AccessButton";
 import { Building2 } from "lucide-react";
 import { access } from "../actions";
+async function RecoveryLink() {
+  return (await emailRecoveryEnabled()) ? (
+    <a href="/account">Forgot password?</a>
+  ) : null;
+}
+
 export function Access({
   done,
   join,
@@ -58,8 +66,8 @@ export function Access({
           )}
           {error && (
             <p role="alert">
-              {process.env.NODE_ENV === "development" && error === "showcase"
-                ? "The local presentation server is offline. Run node .neon-demo/start.mjs from the project folder and try again."
+              {error === "verification"
+                ? "Email verification is currently unavailable. Contact your administrator."
                 : error === "unavailable"
                   ? "The sign-in service is unavailable. Please try again shortly."
                   : error === "limit"
@@ -138,7 +146,11 @@ export function Access({
               ? "Already registered? Sign in"
               : "Create a workspace"}
           </a>
-          {!signup && !join && <a href="/account">Forgot password?</a>}
+          {!signup && !join && (
+            <Suspense fallback={null}>
+              <RecoveryLink />
+            </Suspense>
+          )}
           {!signup && !join && <a href="/?join=1">Join with an invite code</a>}
         </form>
       </section>

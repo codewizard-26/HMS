@@ -2,12 +2,12 @@
 
 [Project overview](README.md) · [Configuration](README.md#configuration) · [Backups and rollback](#backups-and-rollback)
 
-Haven runs as two Node.js processes on the same host. A reverse proxy serves Next.js over HTTPS. Next.js reaches Fastify on loopback. Fastify connects to PostgreSQL and the SMTP server.
+Haven runs as two Node.js processes on the same host. A reverse proxy serves Next.js over HTTPS. Next.js reaches Fastify on loopback. Fastify connects to PostgreSQL and optionally an SMTP server.
 
 ```text
 Browser ── HTTPS ── Reverse proxy ── Next.js :3000 ── Fastify 127.0.0.1:4000
                                                             ├── PostgreSQL
-                                                            └── SMTP
+                                                            └── SMTP (optional)
 ```
 
 The API binds to `127.0.0.1`. Separate hosts or containers need a shared network namespace or a change to the API binding and network policy. Changing only the frontend URL cannot make a loopback listener reachable from another host.
@@ -31,7 +31,7 @@ Use the [environment variable reference](README.md#configuration). Inject produc
 
 | Process | Settings |
 | --- | --- |
-| Fastify API | `NODE_ENV=production`, `DATABASE_URL`, the five SMTP settings and any required API overrides |
+| Fastify API | `DATABASE_URL` with password and `PLATFORM_ADMIN_ID` for platform management. The start script sets `NODE_ENV=production`. |
 | Next.js | `NODE_ENV=production` and `API_URL=http://127.0.0.1:4000` unless the API port changes |
 | Release job | Runtime database URI for verification and a direct migration URI when using a separate database owner |
 | Backup job | Direct connection credentials, PostgreSQL client tools and a private `BACKUP_DIR` |
@@ -49,11 +49,13 @@ Use separate staging and production databases. Limit the runtime role to the req
 
 `PLATFORM_ADMIN_ID` selects one verified, enabled `super_admin` account by UUID. It grants access across organizations, including account deletion and organization suspension. Sign-up and staff invitations cannot create this role. An unset or invalid ID grants no platform-wide access.
 
-Use a private administrator account before onboarding customers. Keep `SHOWCASE_ORG_ID` and `LOCAL_SHOWCASE_EMAILS` unset for production. Remove access to shared presentation credentials and revoke previous sessions. Check the administrator ID separately because turning off showcase access alone does not remove an explicit platform grant.
+Use a private administrator account before onboarding customers. Rotate any shared credentials and revoke previous sessions. Accounts use the same API regardless of email address.
 
 ### Email and billing
 
-Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`. The sender must be an email address. Verify delivery with a controlled mailbox before inviting users.
+Password sign-in, owner registration and one-time invitations work without SMTP. Without mail, new accounts have no proof of mailbox ownership and password recovery is unavailable. Use deliverable addresses and enable verification before opening public registration to customers.
+
+To enable verification and recovery, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`. The sender must be an email address. Verify delivery with a controlled mailbox before inviting users.
 
 Leave both preview rates unset until pricing is approved. Setting a rate changes estimates only.
 
@@ -96,7 +98,7 @@ Run these probes from the application host.
 
 Use a controlled staging organization for the following checks.
 
-- [ ] Register an owner, send a verification code and sign in. Confirm password reset revokes existing sessions. Codes expire after 20 minutes and are single-use.
+- [ ] Register an owner and sign in. Without SMTP, confirm the recovery link is hidden. With SMTP, verify the email address and confirm password reset revokes existing sessions. Codes expire after 20 minutes and are single-use.
 - [ ] Create a property, room and stay. Verify that an owner from another organization cannot see the stay.
 - [ ] Invite staff and a resident. Submit a visit as the resident, approve it as the owner, then record arrival and exit as the warden.
 - [ ] Approve leave and confirm attendance and visitor restrictions on the covered dates.

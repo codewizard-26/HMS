@@ -15,7 +15,12 @@ export async function hashPassword(password: string) {
   return salt + ":" + key.toString("hex");
 }
 
-export async function register(name: string, email: string, password: string) {
+export async function register(
+  name: string,
+  email: string,
+  password: string,
+  passwordOnly: boolean,
+) {
   const passwordHash = await hashPassword(password);
   return atomic(async () => {
     const [org] = await db()
@@ -24,7 +29,13 @@ export async function register(name: string, email: string, password: string) {
       .returning({ id: organizations.id });
     const [owner] = await db()
       .insert(accounts)
-      .values({ organizationId: org.id, email, passwordHash, role: "owner" })
+      .values({
+        organizationId: org.id,
+        email,
+        passwordHash,
+        passwordOnly,
+        role: "owner",
+      })
       .returning({ id: accounts.id });
     return owner.id;
   });
@@ -36,6 +47,7 @@ export async function authenticate(email: string, password: string) {
       role: accounts.role,
       passwordHash: accounts.passwordHash,
       verifiedAt: accounts.verifiedAt,
+      passwordOnly: accounts.passwordOnly,
     })
     .from(accounts)
     .innerJoin(organizations, eq(organizations.id, accounts.organizationId))
@@ -46,7 +58,12 @@ export async function authenticate(email: string, password: string) {
   return user &&
     expected.length === key.length &&
     timingSafeEqual(key, expected)
-    ? { id: user.id, role: user.role, verified: Boolean(user.verifiedAt) }
+    ? {
+        id: user.id,
+        role: user.role,
+        verified: Boolean(user.verifiedAt),
+        passwordOnly: user.passwordOnly,
+      }
     : null;
 }
 export async function startSession(id: string) {
@@ -78,7 +95,9 @@ export function sessionQuery(token: string, verifiedOnly = false) {
         activeAccount(),
         eq(sessions.tokenHash, digest(token)),
         gt(sessions.expiresAt, sql`now()`),
-        verifiedOnly ? sql`${accounts.verifiedAt} IS NOT NULL` : undefined,
+        verifiedOnly
+          ? sql`${accounts.verifiedAt} IS NOT NULL`
+          : sql`(${accounts.verifiedAt} IS NOT NULL OR ${accounts.passwordOnly})`,
       ),
     );
 }

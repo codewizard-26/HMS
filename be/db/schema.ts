@@ -77,6 +77,7 @@ export const accounts = pgTable("accounts", {
   }).notNull(),
   enabled: boolean("enabled").notNull().default(true),
   stayId: stay().unique(),
+  passwordOnly: boolean("password_only").notNull().default(false),
   verifiedAt: time("verified_at"),
 });
 const account = () =>

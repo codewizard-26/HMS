@@ -57,7 +57,7 @@ async function check(label, connectionString) {
       return;
     }
     await client.query(
-      "SELECT a.verified_at, o.is_demo, o.suspended_at FROM accounts a JOIN organizations o ON a.organization_id=o.id LIMIT 0",
+      "SELECT a.verified_at, a.password_only, o.is_demo, o.suspended_at FROM accounts a JOIN organizations o ON a.organization_id=o.id LIMIT 0",
     );
     console.log(label, "connected,", expected.size, "migrations verified");
   } catch (error) {

@@ -47,7 +47,7 @@ Open [Haven on localhost](http://localhost:3000). The root development command s
 4. Open **Staff** to invite a warden, accountant or resident. For a resident, select the active stay.
 5. Share the one-time code privately. The recipient selects **Join with an invite code** and enters the invited email and a new password.
 
-Invitations expire after 24 hours. Issuing another code for the same address in that organization replaces the previous one. Haven displays the code once. Email delivery is used for verification and password recovery.
+Invitations expire after 24 hours. Issuing another code for the same address in that organization replaces the previous one. Haven displays the code once. When configured, email delivery supports verification and password recovery.
 
 ## Roles and access
 
@@ -94,11 +94,13 @@ Backend development commands read process variables first, then the root `.env.l
 | `DATABASE_URL_UNPOOLED` | Migration and backup jobs | Optional direct URI with its own credentials for the same database |
 | `API_PORT` | API | Defaults to `4000` on loopback |
 | `API_URL` | Next.js server | Defaults to `http://127.0.0.1:4000`. Supply the base URL without `/api` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | API | Required in production. Use an email address for the sender and TLS on port 465 or STARTTLS on 587 |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | API | Optional as a group. Use an email address for the sender and TLS on port 465 or STARTTLS on 587 |
 | `PLATFORM_ADMIN_ID` | API | Optional account UUID for platform-wide management |
 | `PREVIEW_MONTHLY_PAISE`, `PREVIEW_ANNUAL_PAISE` | API | Optional amount per room for the complete cycle. Leave unset until pricing is approved |
 
-Local development without SMTP skips email verification and disables password recovery. A production API without valid SMTP configuration fails at startup.
+For password sign-in, set `DATABASE_URL` with its database password. Add `PLATFORM_ADMIN_ID` to enable the designated super admin. The production start script sets `NODE_ENV` automatically.
+
+With SMTP unset, new owners and invitees can use passwords immediately. Email addresses are unverified and email recovery is unavailable. Existing accounts awaiting verification stay blocked. Enabling SMTP requires unverified users to verify before they can continue. A partial mail configuration fails at startup.
 
 ## Architecture
 

@@ -13,8 +13,8 @@ declare module "fastify" {
 }
 
 export function smtpMailer(): Mailer | null {
-  if (!process.env.SMTP_HOST && process.env.NODE_ENV !== "production")
-    return null;
+  const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
+  if (!SMTP_HOST && !SMTP_USER && !SMTP_PASSWORD && !SMTP_FROM) return null;
   const settings = z
     .object({
       SMTP_HOST: z.string().trim().min(1),
@@ -26,7 +26,7 @@ export function smtpMailer(): Mailer | null {
     .safeParse(process.env);
   if (!settings.success)
     throw Error(
-      "Complete the SMTP settings before starting the production API.",
+      "Complete the SMTP settings or leave email delivery unconfigured.",
     );
   const config = settings.data;
   const transport = nodemailer.createTransport({

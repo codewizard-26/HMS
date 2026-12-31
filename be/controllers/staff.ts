@@ -31,7 +31,7 @@ export async function revoke(req: FastifyRequest, res: FastifyReply) {
 }
 export async function join(req: FastifyRequest, res: FastifyReply) {
   const { email, code, password } = redemption.parse(req.body);
-  const member = await redeem(email, code, password);
+  const member = await redeem(email, code, password, !req.server.mailer);
   if (!member) return res.code(400).send({ error: "invalid" });
   if (req.server.mailer) return { verificationRequired: true };
   return { token: await startSession(member.id) };

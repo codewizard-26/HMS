@@ -61,7 +61,12 @@ export async function cancel(org: string, id: string) {
   return cancelled;
 }
 
-export async function redeem(email: string, code: string, password: string) {
+export async function redeem(
+  email: string,
+  code: string,
+  password: string,
+  passwordOnly: boolean,
+) {
   const hash = await hashPassword(password);
   const result = await db().execute<{ id: string }>(sql`
  WITH claimed AS (
@@ -70,8 +75,8 @@ export async function redeem(email: string, code: string, password: string) {
  AND (stay_id IS NULL OR EXISTS(SELECT 1 FROM stays WHERE id=staff_invites.stay_id AND departed IS NULL))
  RETURNING organization_id,email,role,stay_id
  )
- INSERT INTO accounts(organization_id,email,role,password_hash,stay_id)
- SELECT organization_id,email,role,${hash},stay_id FROM claimed RETURNING id`);
+ INSERT INTO accounts(organization_id,email,role,password_hash,stay_id,password_only)
+ SELECT organization_id,email,role,${hash},stay_id,${passwordOnly} FROM claimed RETURNING id`);
   return result.rows[0];
 }
 

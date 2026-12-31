@@ -33,7 +33,7 @@ export async function confirm(input: Confirmation) {
  AND c.purpose=${input.purpose}
  AND c.code_hash=${digest(input.code)} AND c.expires_at>now() RETURNING c.account_id
  ), changed AS (
- UPDATE accounts a SET verified_at=COALESCE(verified_at,now()),password_hash=COALESCE(${password},password_hash)
+ UPDATE accounts a SET password_only=false,verified_at=COALESCE(verified_at,now()),password_hash=COALESCE(${password},password_hash)
  FROM used WHERE a.id=used.account_id RETURNING a.id,a.organization_id,a.email,a.role
  ), revoked AS (
  DELETE FROM sessions WHERE account_id IN (SELECT id FROM changed)
